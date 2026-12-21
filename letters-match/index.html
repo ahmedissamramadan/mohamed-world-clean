@@ -6564,4 +6564,28 @@ document.addEventListener('pointerlockchange', function() {
   </script>
 
 
+<script id="rtl-num-fix">
+(function(){
+  var RE=/([\u0660-\u0669\u06F0-\u06F9]+)\s*([\/\-:])\s*([\u0660-\u0669\u06F0-\u06F9]+)/g;
+  function fixText(t){ return t.replace(RE, function(m,a,sep,b){ return a+' \u200E'+sep+'\u200E '+b; }); }
+  function walk(n){
+    if(n.nodeType===3){ var v=n.nodeValue, nv=fixText(v); if(nv!==v) n.nodeValue=nv; return; }
+    if(n.nodeType!==1) return;
+    var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  }
+  function start(){
+    if(!document.body) return;
+    walk(document.body);
+    var obs=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var m=ms[i];
+        if(m.type==='characterData'){ var v=m.target.nodeValue, nv=fixText(v); if(nv!==v) m.target.nodeValue=nv; }
+        else { for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]); }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
 </body></html>
