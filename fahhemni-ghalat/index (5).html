@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>فهمني غلط</title>
+  <style>
+    :root {
+      --ink: #12131A;
+      --ink-soft: #1D1F2B;
+      --ink-muted: #2C2F42;
+      --cream: #FDF6E3;
+      --cream-warm: #FFF8E7;
+      --cream-dark: #EFE5C8;
+      --lime: #A3E635;
+      --lime-dark: #65A30D;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --coral: #FB7185;
+      --sky: #38BDF8;
+      --text-ink: #12131A;
+      --text-soft: #4B4E63;
+      --border-thick: 3px solid #12131A;
+      --shadow-hard: 0 5px 0 #090A0F;
+      --shadow-card: 0 6px 0 #12131A;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-ar: 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-ar);
+      direction: rtl;
+      text-align: right;
+      user-select: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(163, 230, 53, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 85% 86%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+        radial-gradient(rgba(253, 246, 227, 0.05) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* Main responsive mobile-first shell */
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(24, 26, 37, 0.94) 0%, rgba(18, 19, 26, 0.98) 100%);
+    }
+
+    @media (min-width: 520px) {
+      #app {
+        margin: 10px 0;
+        height: calc(100dvh - 20px);
+        max-height: 880px;
+        border: 3px solid #2D3044;
+        border-radius: 30px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* Ambient canvas for gentle sparkles & floating doodles */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      touch-action: none;
+    }
+
+    /* Screen visibility */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================
+       SHARED BUTTONS & STICKER BADGES
+       ========================================== */
+    .btn {
+      font-family: var(--font-ar);
+      font-weight: 900;
+      border: var(--border-thick);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 10px 20px;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 var(--ink);
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 1.25rem;
+      padding: 14px 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 0 #4D7C0F, 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #4D7C0F;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #92400E;
+    }
+
+    .btn-cream {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: var(--ink-muted);
+      color: var(--cream);
+      border: 2px solid rgba(253, 246, 227, 0.22);
+      box-shadow: 0 3px 0 #090A0F;
+    }
+
+    .btn-icon:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090A0F;
+    }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      border: 3px solid var(--ink);
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 0 var(--ink);
+      transform: rotate(-2deg);
+    }
+
+    .sticker-amber {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .sticker-lime {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .sticker-cream {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    /* ==========================================
+       ZAKI SVG ANIMATIONS
+       ========================================== */
+    .zaki-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .zaki-svg {
+      display: block;
+      overflow: visible;
+    }
+
+    .zaki-idle .zaki-body-group {
+      animation: zakiFloat 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .zaki-idle .zaki-eyes {
+      animation: zakiBlink 4.2s infinite;
+      transform-origin: 50px 48px;
+    }
+
+    .zaki-confused .zaki-body-group {
+      animation: zakiConfusedWobble 0.55s ease-in-out;
+      transform-origin: center bottom;
+    }
+
+    .zaki-confused .zaki-qmark {
+      animation: qmarkPop 0.9s ease-in-out infinite alternate;
+      transform-origin: 82px 20px;
+    }
+
+    .zaki-proud .zaki-body-group {
+      animation: zakiProudSpin 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: 50px 54px;
+    }
+
+    .zaki-proud-loop .zaki-body-group {
+      animation: zakiProudBounce 1.8s ease-in-out infinite;
+      transform-origin: 50px 54px;
+    }
+
+    @keyframes zakiFloat {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(1.02, 0.98); }
+    }
+
+    @keyframes zakiBlink {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(0.1); }
+    }
+
+    @keyframes zakiConfusedWobble {
+      0% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-10deg) translateX(-5px); }
+      45% { transform: rotate(8deg) translateX(5px); }
+      70% { transform: rotate(-5deg) translateX(-2px); }
+      100% { transform: rotate(-3deg) translateX(0); }
+    }
+
+    @keyframes qmarkPop {
+      0% { transform: translateY(0) rotate(-6deg) scale(0.95); }
+      100% { transform: translateY(-4px) rotate(8deg) scale(1.12); }
+    }
+
+    @keyframes zakiProudSpin {
+      0% { transform: scale(0.85) rotate(0deg); }
+      35% { transform: scale(1.16) rotate(200deg) translateY(-10px); }
+      75% { transform: scale(1.06) rotate(372deg) translateY(-4px); }
+      100% { transform: scale(1) rotate(360deg) translateY(0); }
+    }
+
+    @keyframes zakiProudBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    /* Floating SVG sparkles around proud Zaki */
+    .sparkle-ring {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+    }
+
+    .sparkle-item {
+      position: absolute;
+      font-size: 1.25rem;
+      opacity: 0;
+      animation: sparkleFloatUp 1.8s ease-out infinite;
+    }
+
+    .sparkle-item:nth-child(1) { right: 4%; bottom: 18%; animation-delay: 0s; color: var(--lime); }
+    .sparkle-item:nth-child(2) { left: 6%; bottom: 24%; animation-delay: 0.35s; color: var(--amber); }
+    .sparkle-item:nth-child(3) { right: 18%; bottom: 6%; animation-delay: 0.7s; color: var(--cream); }
+    .sparkle-item:nth-child(4) { left: 18%; bottom: 10%; animation-delay: 1.05s; color: var(--lime); }
+    .sparkle-item:nth-child(5) { left: 46%; bottom: 2%; animation-delay: 1.4s; color: var(--amber); }
+
+    @keyframes sparkleFloatUp {
+      0% { transform: translateY(10px) scale(0.4) rotate(0deg); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(-54px) scale(1.25) rotate(65deg); opacity: 0; }
+    }
+
+    /* ==========================================
+       SCREEN 1: START SCREEN
+       ========================================== */
+    #screen-start {
+      padding: max(18px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .start-topbar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start; /* right side in RTL, clear of top-left host menu */
+      align-items: center;
+      gap: 10px;
+      padding-left: 48px; /* keep top-left clear on mobile */
+    }
+
+    .start-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .start-zaki-stage {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(163, 230, 53, 0.22) 0%, rgba(245, 158, 11, 0.08) 58%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .start-zaki-speech {
+      position: absolute;
+      top: -6px;
+      left: -14px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 16px 16px 16px 4px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--ink);
+      transform: rotate(-6deg);
+      white-space: nowrap;
+      animation: speechBob 2.8s ease-in-out infinite;
+    }
+
+    @keyframes speechBob {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(-4deg) translateY(-4px); }
+    }
+
+    .game-title-card {
+      background: var(--cream);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      padding: 16px 26px 18px;
+      box-shadow: 0 8px 0 var(--amber), 0 14px 28px rgba(0, 0, 0, 0.45);
+      transform: rotate(-1.5deg);
+      width: 100%;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(2.35rem, 10vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .game-subtitle {
+      margin: 10px 0 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #2B2E42;
+    }
+
+    .saved-progress-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink-muted);
+      border: 2px solid var(--amber);
+      color: var(--cream);
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .saved-progress-pill.visible {
+      display: inline-flex;
+    }
+
+    .start-cta-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    #btn-start {
+      width: 100%;
+      max-width: 290px;
+      min-height: 58px;
+      font-size: 1.38rem;
+    }
+
+    .start-footer-note {
+      background: rgba(253, 246, 227, 0.08);
+      border: 2px dashed rgba(253, 246, 227, 0.25);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--cream-dark);
+      width: 100%;
+      max-width: 380px;
+      line-height: 1.45;
+    }
+
+    /* ==========================================
+       SCREEN 2: LEVEL SCREEN
+       ========================================== */
+    #screen-level {
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .level-header {
+      padding: 4px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .level-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .level-meta-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .level-badge {
+      background: var(--amber);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #090A0F;
+      white-space: nowrap;
+    }
+
+    .level-cat-pill {
+      background: var(--ink-muted);
+      color: var(--lime);
+      border: 2px solid rgba(163, 230, 53, 0.45);
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .level-actions-group .btn-icon {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Mission Card with Stamp-Drop Animation */
+    .mission-card {
+      position: relative;
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 5px 0 #090A0F;
+      transform-origin: center top;
+    }
+
+    .mission-card.stamp-drop {
+      animation: stampDrop 0.48s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+    }
+
+    @keyframes stampDrop {
+      0% {
+        opacity: 0;
+        transform: translateY(-48px) scale(1.16) rotate(-4deg);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(5px) scale(0.96) rotate(1.2deg);
+      }
+      78% {
+        transform: translateY(-2px) scale(1.01) rotate(-0.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    .mission-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .mission-label {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--lime);
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .tries-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-soft);
+      background: var(--cream-dark);
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(18, 19, 26, 0.16);
+    }
+
+    .mission-text {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 900;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    /* Chat Area */
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-container::-webkit-scrollbar-thumb {
+      background: rgba(253, 246, 227, 0.18);
+      border-radius: 999px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 94%;
+      animation: msgSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* In RTL: flex-start is RIGHT (Zaki), flex-end is LEFT (Player) */
+    .msg-row.zaki {
+      align-self: flex-start;
+      flex-direction: row;
+    }
+
+    .msg-row.player {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      border: 2.5px solid var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #090A0F;
+    }
+
+    .msg-bubble {
+      position: relative;
+      padding: 11px 14px 8px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 #090A0F;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      user-select: text;
+    }
+
+    .msg-row.zaki .msg-bubble {
+      background: var(--cream-warm);
+      color: var(--ink);
+      border-bottom-right-radius: 6px;
+    }
+
+    .msg-row.zaki.wrong .msg-bubble {
+      border-color: var(--amber-dark);
+      box-shadow: 0 4px 0 #92400E;
+    }
+
+    .msg-row.zaki.success .msg-bubble {
+      border-color: var(--lime-dark);
+      box-shadow: 0 4px 0 #3F6212;
+      background: #F7FEE7;
+    }
+
+    .msg-row.player .msg-bubble {
+      background: var(--lime);
+      color: var(--ink);
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-sender {
+      font-size: 0.76rem;
+      font-weight: 900;
+      opacity: 0.7;
+      margin-bottom: 3px;
+    }
+
+    .msg-text {
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .msg-subline {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    .msg-nudge {
+      margin: 8px 0 0;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border-right: 4px solid var(--amber-dark);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #78350F;
+    }
+
+    .msg-ack {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: rgba(163, 230, 53, 0.35);
+      border: 1.5px solid var(--lime-dark);
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #1A2E05;
+    }
+
+    .msg-time {
+      display: block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.62;
+      text-align: left;
+    }
+
+    /* Zaki's Literal Output Preview Card inside Chat Bubble */
+    .zaki-output-card {
+      margin-top: 8px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 3px 0 rgba(18, 19, 26, 0.18);
+    }
+
+    .zaki-output-card.is-wrong {
+      background: #FFFBEB;
+      border-color: var(--amber-dark);
+    }
+
+    .zaki-output-card.is-plain {
+      background: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .zaki-output-card.is-right {
+      background: #ECFCCB;
+      border-color: var(--lime-dark);
+    }
+
+    .output-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .output-tag.wrong {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .output-tag.right {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .output-visual {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 2px solid rgba(18, 19, 26, 0.14);
+      background: #181A25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .output-visual.is-white {
+      background: #FFFFFF;
+    }
+
+    .output-visual svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 132px;
+    }
+
+    .output-body {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .output-body.wall-of-text {
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #57534E;
+      max-height: 76px;
+      overflow: hidden;
+      background: #FEF3C7;
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .output-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+
+    .output-table th, .output-table td {
+      border: 1.5px solid rgba(18, 19, 26, 0.25);
+      padding: 4px 6px;
+      text-align: right;
+    }
+
+    .output-table th {
+      background: rgba(163, 230, 53, 0.4);
+      font-weight: 900;
+    }
+
+    /* Typing Indicator */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink);
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Chat Input Bar */
+    .chat-input-bar {
+      padding: 10px 12px 6px;
+      background: var(--ink-soft);
+      border-top: 3px solid #2A2D3E;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    #prompt-input {
+      flex: 1;
+      min-height: 48px;
+      max-height: 112px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      background: var(--cream-warm);
+      color: var(--ink);
+      font-family: var(--font-ar);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      resize: none;
+      outline: none;
+      direction: rtl;
+      user-select: text;
+      -webkit-user-select: text;
+      box-shadow: inset 0 2px 0 rgba(18, 19, 26, 0.08);
+    }
+
+    #prompt-input::placeholder {
+      color: #7A7668;
+      font-weight: 600;
+    }
+
+    #prompt-input:focus {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.28);
+    }
+
+    #btn-send {
+      min-width: 78px;
+      min-height: 48px;
+      padding: 0 18px;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 1.05rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #4D7C0F;
+      flex-shrink: 0;
+    }
+
+    #btn-send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================
+       OVERLAY: LEVEL COMPLETE
+       ========================================== */
+    #overlay-complete {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 13, 20, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    #overlay-complete.active {
+      display: flex;
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .complete-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 10px 0 var(--lime-dark), 0 20px 44px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: popInCard 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popInCard {
+      from { transform: scale(0.84) translateY(24px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .complete-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+    }
+
+    .star-svg {
+      width: 46px;
+      height: 46px;
+      transform: scale(0.4);
+      opacity: 0.25;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .star-svg.earned {
+      transform: scale(1);
+      opacity: 1;
+      filter: drop-shadow(0 4px 0 rgba(18, 19, 26, 0.25));
+    }
+
+    .takeaway-box {
+      width: 100%;
+      background: #ECFCCB;
+      border: 2.5px solid var(--lime-dark);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #1A2E05;
+    }
+
+    #btn-next-level {
+      width: 100%;
+      min-height: 54px;
+      font-size: 1.2rem;
+    }
+
+    /* ==========================================
+       SCREEN 4: FINAL SCREEN
+       ========================================== */
+    #screen-final {
+      padding: max(20px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .final-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      border-radius: 30px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 0 var(--amber-dark), 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .trainer-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      padding: 10px 24px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      box-shadow: 0 6px 0 var(--ink);
+      transform: rotate(-2.5deg);
+    }
+
+    .final-score-pill {
+      background: var(--ink);
+      color: var(--lime);
+      border-radius: var(--radius-pill);
+      padding: 8px 22px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .final-breakdown {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 2px 0;
+    }
+
+    .breakdown-cell {
+      background: var(--cream-dark);
+      border: 2px solid rgba(18, 19, 26, 0.22);
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .breakdown-stars {
+      font-size: 0.78rem;
+      letter-spacing: -1px;
+    }
+
+    .final-comment {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #2B2E42;
+    }
+
+    #btn-play-again {
+      width: 100%;
+      min-height: 56px;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- SCREEN 1: START -->
+    <section id="screen-start" class="screen active" aria-label="شاشة البداية">
+      <div class="start-topbar">
+        <button id="btn-audio-start" class="btn btn-icon" type="button" aria-label="تبديل الصوت">🔊 الصوت</button>
+      </div>
+
+      <div class="start-hero">
+        <div id="start-zaki-stage" class="start-zaki-stage" role="button" tabindex="0" aria-label="زكي المساعد">
+          <div class="start-zaki-speech" id="start-zaki-speech">أنا جاهز!</div>
+          <div id="start-zaki-slot"></div>
+        </div>
+
+        <div class="game-title-card">
+          <h1 class="game-title">فهمني غلط</h1>
+          <p class="game-subtitle">درّب زكي... مساعد ذكاء اصطناعي بياخد الكلام على حرفيته</p>
+        </div>
+
+        <div id="saved-progress-pill" class="saved-progress-pill"></div>
+
+        <div class="start-cta-wrap">
+          <button id="btn-start" class="btn btn-primary" type="button">يلا نبدأ</button>
+        </div>
+      </div>
+
+      <div class="start-footer-note">
+        هتتعلم: إزاي تكتب طلب واضح للذكاء الاصطناعي
+      </div>
+    </section>
+
+    <!-- SCREEN 2: LEVEL -->
+    <section id="screen-level" class="screen" aria-label="شاشة التدريب">
+      <header class="level-header">
+        <div class="level-nav-row">
+          <div class="level-meta-group">
+            <span id="level-number-badge" class="level-badge">المستوى ١ من ٥</span>
+            <span id="level-category-pill" class="level-cat-pill">صورة</span>
+          </div>
+          <div class="level-actions-group">
+            <button id="btn-retry-level" class="btn btn-icon" type="button">إعادة المحاولة</button>
+            <button id="btn-audio-level" class="btn btn-icon" type="button" aria-label="تبديل الصوت">🔊</button>
+          </div>
+        </div>
+
+        <div id="mission-card" class="mission-card">
+          <div class="mission-top-row">
+            <span class="mission-label">مهمتك:</span>
+            <span id="tries-pill" class="tries-pill">المحاولة ١</span>
+          </div>
+          <p id="mission-text" class="mission-text"></p>
+        </div>
+      </header>
+
+      <main id="chat-container" class="chat-container" aria-live="polite"></main>
+
+      <form id="chat-form" class="chat-input-bar" autocomplete="off">
+        <textarea id="prompt-input" rows="1" placeholder="ابعت رسالة لزكي..." aria-label="رسالتك لزكي"></textarea>
+        <button id="btn-send" class="btn" type="submit">ابعت</button>
+      </form>
+    </section>
+
+    <!-- OVERLAY 3: LEVEL COMPLETE -->
+    <div id="overlay-complete" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="complete-card">
+        <div id="complete-zaki-slot"></div>
+        <h2 id="complete-title" class="complete-title">برافو! زكي فهمك صح!</h2>
+        <div id="complete-stars" class="stars-row" aria-label="التقييم بالنجوم"></div>
+        <div id="complete-takeaway" class="takeaway-box"></div>
+        <button id="btn-next-level" class="btn btn-primary" type="button">اللي بعده</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: FINAL -->
+    <section id="screen-final" class="screen" aria-label="الشاشة النهائية">
+      <div class="final-card">
+        <div id="final-zaki-slot"></div>
+        <div class="trainer-badge">🏅 مدرب زكي</div>
+        <div id="final-total-stars" class="final-score-pill"></div>
+        <div id="final-breakdown" class="final-breakdown"></div>
+        <p id="final-comment" class="final-comment"></p>
+        <button id="btn-play-again" class="btn btn-primary" type="button">العب تاني</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================
+         ARABIC HELPERS & NORMALIZATION
+         ======================================================== */
+      const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      function toArNum(n) {
+        return String(n).replace(/\d/g, d => AR_DIGITS[Number(d)]);
+      }
+
+      function formatArabicTime(date = new Date()) {
+        let h = date.getHours();
+        const m = String(date.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${toArNum(h)}:${toArNum(m)} ${period}`;
+      }
+
+      function normalizeArabic(raw) {
+        if (!raw) return '';
+        return String(raw)
+          // Convert Arabic-Indic and Eastern Arabic digits to ASCII
+          .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+          .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+          // Strip tashkeel & tatweel
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          // Alef variants -> ا
+          .replace(/[أإآٱ]/g, 'ا')
+          // Taa Marbuta -> ه
+          .replace(/ة/g, 'ه')
+          // Alef Maksura -> ي
+          .replace(/ى/g, 'ي')
+          // Hamza forms
+          .replace(/ؤ/g, 'و')
+          .replace(/ئ/g, 'ي')
+          // Normalize punctuation to spaces
+          .replace(/[.,،؛:!؟?()[\]{}"'«»\-_/\\]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function hasAnyKeyword(norm, keywords) {
+        for (const kw of keywords) {
+          if (kw instanceof RegExp) {
+            if (kw.test(norm)) return true;
+          } else {
+            const nkw = normalizeArabic(kw);
+            if (nkw && norm.includes(nkw)) return true;
+          }
+        }
+        return false;
+      }
+
+      function hasArabicLetters(text) {
+        return /[\u0600-\u06FF]/.test(text);
+      }
+
+      /* ========================================================
+         ZAKI SVG CHARACTER GENERATOR (idle, confused, proud)
+         ======================================================== */
+      function renderZakiSVG(expression = 'idle', size = 104, withSparkles = false) {
+        const cls =
+          expression === 'proud'
+            ? 'zaki-wrap zaki-proud'
+            : expression === 'confused'
+              ? 'zaki-wrap zaki-confused'
+              : 'zaki-wrap zaki-idle';
+
+        let eyesMarkup = '';
+        let mouthMarkup = '';
+        let extraMarkup = '';
+
+        if (expression === 'idle') {
+          eyesMarkup = `
+            <g class="zaki-eyes">
+              <circle cx="37" cy="48" r="6.5" fill="#12131A"/>
+              <circle cx="63" cy="48" r="6.5" fill="#12131A"/>
+              <circle cx="39" cy="45.5" r="2.3" fill="#FFF8E7"/>
+              <circle cx="65" cy="45.5" r="2.3" fill="#FFF8E7"/>
+            </g>
+          `;
+          mouthMarkup = `<path d="M 41 62 Q 50 70 59 62" fill="none" stroke="#12131A" stroke-width="4" stroke-linecap="round"/>`;
+        } else if (expression === 'confused') {
+          eyesMarkup = `
+            <g class="zaki-eyes">
+              <circle cx="37" cy="49" r="7.5" fill="#FFF8E7" stroke="#12131A" stroke-width="3"/>
+              <circle cx="36" cy="49" r="3" fill="#12131A"/>
+              <circle cx="63" cy="47" r="4.8" fill="#12131A"/>
+              <circle cx="64.5" cy="45.5" r="1.6" fill="#FFF8E7"/>
+              <path d="M 29 37 Q 37 33 44 38" fill="none" stroke="#12131A" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M 56 39 L 70 36" fill="none" stroke="#12131A" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+          `;
+          mouthMarkup = `<path d="M 39 65 Q 44 60 50 65 Q 56 70 61 64" fill="none" stroke="#12131A" stroke-width="3.8" stroke-linecap="round"/>`;
+          extraMarkup = `
+            <g class="zaki-qmark">
+              <circle cx="84" cy="20" r="12" fill="#F59E0B" stroke="#12131A" stroke-width="3"/>
+              <text x="84" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="#12131A" font-family="sans-serif">؟</text>
+            </g>
+          `;
+        } else if (expression === 'proud') {
+          eyesMarkup = `
+            <g class="zaki-eyes">
+              <path d="M 30 50 Q 37 40 44 50" fill="none" stroke="#12131A" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M 56 50 Q 63 40 70 50" fill="none" stroke="#12131A" stroke-width="4.2" stroke-linecap="round"/>
+            </g>
+          `;
+          mouthMarkup = `
+            <path d="M 37 60 Q 50 75 63 60 Z" fill="#12131A"/>
+            <path d="M 43 66 Q 50 71 57 66" fill="#FB7185"/>
+          `;
+          extraMarkup = `
+            <polygon points="50,2 53,10 61,10 55,15 57,23 50,18 43,23 45,15 39,10 47,10" fill="#F59E0B" stroke="#12131A" stroke-width="2.2"/>
+          `;
+        }
+
+        const bodyFill = expression === 'confused' ? '#FDE68A' : expression === 'proud' ? '#A3E635' : '#A3E635';
+        const antennaFill = expression === 'confused' ? '#F59E0B' : '#38BDF8';
+
+        const sparkleHtml = withSparkles
+          ? `<div class="sparkle-ring" aria-hidden="true">
+               <span class="sparkle-item">✦</span>
+               <span class="sparkle-item">★</span>
+               <span class="sparkle-item">✦</span>
+               <span class="sparkle-item">★</span>
+               <span class="sparkle-item">✦</span>
+             </div>`
+          : '';
+
+        return `
+          <div class="${cls}" style="width:${size}px;height:${size}px;">
+            ${sparkleHtml}
+            <svg class="zaki-svg" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+              <g class="zaki-body-group">
+                <!-- Shadow -->
+                <ellipse cx="50" cy="91" rx="28" ry="6" fill="rgba(18,19,26,0.28)"/>
+                <!-- Antenna -->
+                <path d="M 50 22 Q 52 12 58 10" fill="none" stroke="#12131A" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="59" cy="10" r="5.5" fill="${antennaFill}" stroke="#12131A" stroke-width="3"/>
+                <!-- Friendly Blob Body -->
+                <path d="M 50 20 C 75 20 87 35 86 58 C 85 78 73 87 50 87 C 27 87 15 78 14 58 C 13 35 25 20 50 20 Z"
+                      fill="${bodyFill}" stroke="#12131A" stroke-width="4.5" stroke-linejoin="round"/>
+                <!-- Highlight -->
+                <path d="M 27 36 Q 34 28 45 27" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" stroke-linecap="round"/>
+                <!-- Cheeks -->
+                <ellipse cx="27" cy="59" rx="5.5" ry="3.5" fill="#FB7185" opacity="0.65"/>
+                <ellipse cx="73" cy="59" rx="5.5" ry="3.5" fill="#FB7185" opacity="0.65"/>
+                ${eyesMarkup}
+                ${mouthMarkup}
+                ${extraMarkup}
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      /* ========================================================
+         SVG MINI-ILLUSTRATIONS FOR ZAKI'S LITERAL OUTPUTS
+         ======================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function stripAspectRatios(str) {
+        return String(str || '').replace(/[0-9٠-٩]+\s*:\s*[0-9٠-٩]+/g, ' ');
+      }
+
+      function extractLevel1Caption(rawText) {
+        const src = String(rawText || '').trim();
+        if (!src) return null;
+
+        const cleanCaption = (candidate) => {
+          if (!candidate) return null;
+          let out = String(candidate)
+            .trim()
+            .replace(/^[«"“'‘:\-\s]+/, '')
+            .replace(/[»"”'’\s]+$/, '')
+            .trim();
+          out = out.replace(/\s+(?:و\s*)?(?:مقاس|بمقاس|حجم|بحجم|ابعاد|أبعاد)(?=\s|$).*$/i, '').trim();
+          if (!out || out.length < 2) return null;
+          return out;
+        };
+
+        // 1) Guillemets «...»
+        const guillemet = src.match(/«([^»\n]+)»/);
+        if (guillemet) {
+          const cap = cleanCaption(guillemet[1]);
+          if (cap) return cap;
+        }
+
+        // 2) Double quotes "..." or “...”
+        const dblQuote = src.match(/["“]([^"”\n]+)["”]/);
+        if (dblQuote) {
+          const cap = cleanCaption(dblQuote[1]);
+          if (cap) return cap;
+        }
+
+        // 3) Single quotes '...' or ‘...’
+        const sglQuote = src.match(/['‘]([^'’\n]+)['’]/);
+        if (sglQuote) {
+          const cap = cleanCaption(sglQuote[1]);
+          if (cap) return cap;
+        }
+
+        // 4) After a colon `:` (ignoring aspect ratios like 1:1, 4:5, 9:16, 16:9)
+        const withoutRatios = stripAspectRatios(src);
+        const colonMatches = [];
+        for (let i = 0; i < withoutRatios.length; i++) {
+          if (withoutRatios[i] === ':') colonMatches.push(i);
+        }
+        if (colonMatches.length > 0) {
+          let chosenIdx = colonMatches[0];
+          if (colonMatches.length > 1) {
+            const textCueRe = /(?:نص|كلام|جمله|عباره|مكتوب|اكتب|تكتب|يكتب|نكتب|عنوان|كلمه|كابشن|شعار|خط|عربي|عليها|فيها)/;
+            for (const idx of colonMatches) {
+              const before = normalizeArabic(withoutRatios.slice(Math.max(0, idx - 40), idx));
+              if (textCueRe.test(before)) {
+                chosenIdx = idx;
+                break;
+              }
+            }
+          }
+          const afterColon = withoutRatios.slice(chosenIdx + 1).split(/[\n،,؛;.]/)[0];
+          const cap = cleanCaption(afterColon);
+          if (cap && (hasArabicLetters(cap) || /[a-zA-Z]/.test(cap))) return cap;
+        }
+
+        // 5) Fallback after explicit text/caption verbs when no quotes or colon were used
+        const afterVerb = withoutRatios.match(
+          /(?:اكتب|تكتب|يكتب|نكتب|مكتوب|مكتوبة|عنوان|جملة|عبارة|كلمة)\s+(?:(?:عليها|عليه|فيها|فيه|فوق|تحت|بالعربي|بالعربية|بخط|خط|كبير|صغير|واضح|جميل|حلو|عريض|أبيض|أسود)\s+)*([^\n،,؛;.]+)/
+        );
+        if (afterVerb && afterVerb[1]) {
+          const cap = cleanCaption(afterVerb[1]);
+          const normCap = normalizeArabic(cap || '');
+          const metaOnly = /^(?:نص|كلام|جمله|عباره|عنوان|كلمه|بالعربي|بالعربيه|عليها|فيها|علي الصوره|في الصوره|\s)+$/;
+          if (cap && hasArabicLetters(cap) && !metaOnly.test(normCap)) return cap;
+        }
+
+        return null;
+      }
+
+      function parseLevel1Details(rawText, norm) {
+        const extractedCaption = extractLevel1Caption(rawText);
+
+        // Exclude quoted caption text when checking non-text details so caption words
+        // (e.g. "صباح الخير") don't accidentally match mood/setting/size.
+        const withoutQuotes = String(rawText || '')
+          .replace(/«[^»\n]+»/g, ' ')
+          .replace(/["“][^"”\n]+["”]/g, ' ')
+          .replace(/['‘][^'’\n]+['’]/g, ' ');
+        const normOutsideQuotes = normalizeArabic(withoutQuotes);
+
+        const settingKeywords = [
+          'بيت', 'منزل', 'شقه', 'كافيه', 'كافي', 'مقهي', 'مكتب', 'ترابيزه', 'طاوله',
+          'كنبه', 'شرفه', 'بلكونه', 'مطبخ', 'شباك', 'نافذه', 'مشربيه', 'خشب', 'صينيه',
+          'حاره', 'شارع', 'اوضه', 'غرفه', 'صاله', 'صالون', 'قعده', 'ركن', 'سطوح',
+          'جنينه', 'حديقه', 'دكان', 'محل', 'بلدي', 'شعبي', 'خان الخليلي', 'وسط البلد',
+          'قاهره', 'مصر القديمه', 'خلفيه', 'مكان',
+          /(?:في|علي|ب)\s*(?:ال)?قهوه/,
+          /قهوه\s+(?:بلدي|شعبي|قديم|مصري|عربي|وسط)/,
+          /(?:طراز|ديكور|مكان|جو|بيت|شارع|حاره|طابع)\s+مصري/
+        ];
+
+        const moodKeywords = [
+          'دافي', 'دفا', 'هادي', 'قديم', 'عتيق', 'تراثي', 'كلاسيك', 'فينتاج',
+          'ابيض واسود', 'ابيض و اسود', 'مبهج', 'رايق', 'رواقه', 'نور', 'اضاءه', 'اضايه',
+          'ضوء', 'شمس', 'مريح', 'حنين', 'نوستالجيا', 'صباحي', 'شمس الصباح', 'نور الصباح',
+          'جو الصباح', 'فجر', 'غروب', 'مساي', 'ليلي', 'ذهبي', 'دهبي', 'سخن', 'ساخن',
+          'بخار', 'شتوي', 'شتا', 'مطر', 'سينماي', 'فني', 'انيق', 'شيك', 'فخم',
+          'مودرن', 'عصري', 'رومانسي', 'كوزي', 'الوان', 'ملون', 'اجواء', 'مزاج', 'مود',
+          'warm', 'cozy'
+        ];
+
+        const textKeywords = [
+          'نص', 'كلام', 'جمله', 'عباره', 'مكتوب', 'اكتب', 'تكتب', 'يكتب', 'نكتب',
+          'عنوان', 'كلمه', 'كابشن', 'شعار', 'بخط', 'خط كبير', 'خط عربي'
+        ];
+
+        const normForSize = normOutsideQuotes.replace(/(?:^|\s)ب?خط\s+(?:كبير|صغير)(?=\s|$)/g, ' ');
+        const sizeKeywords = [
+          'مربع', 'طولي', 'عرضي', 'مستطيل', 'ستوري', 'ريلز', 'بوست',
+          'انستجرام', 'انستغرام', 'انستا', 'فيسبوك', 'فيس', 'مقاس', 'حجم', 'ابعاد',
+          'كادر', 'قريب', 'كلوز', 'كبير', 'صغير', 'افقي', 'راسي', 'عمودي',
+          'بورتريه', 'لاندسكيب', 'غلاف', 'كفر',
+          /\b1\s+1\b/, /\b4\s+5\b/, /\b9\s+16\b/, /\b16\s+9\b/, /\b3\s+4\b/, /\b4\s+3\b/
+        ];
+
+        return {
+          hasSetting: hasAnyKeyword(normOutsideQuotes, settingKeywords),
+          hasMood: hasAnyKeyword(normOutsideQuotes, moodKeywords),
+          hasText: Boolean(extractedCaption) || hasAnyKeyword(norm, textKeywords),
+          hasSize: hasAnyKeyword(normForSize, sizeKeywords),
+          extractedCaption
+        };
+      }
+
+      function detectLevel1SizeLabel(norm) {
+        if (norm.includes('ستوري') || norm.includes('طولي') || norm.includes('ريلز') || /\b9\s+16\b/.test(norm)) {
+          return 'مقاس طولي ٩:١٦';
+        }
+        if (norm.includes('عرضي') || norm.includes('مستطيل') || /\b16\s+9\b/.test(norm)) {
+          return 'مقاس عرضي ١٦:٩';
+        }
+        if (/\b4\s+5\b/.test(norm)) {
+          return 'مقاس بوست ٤:٥';
+        }
+        if (norm.includes('قريب') || norm.includes('كلوز')) {
+          return 'كادر قريب';
+        }
+        return 'مقاس مربع ١:١';
+      }
+
+      function buildLevel1CoffeeSVG(v) {
+        const hasSetting = !!(v.hasSetting || v.isFinal);
+        const hasMood = !!(v.hasMood || v.isFinal);
+        const hasText = !!(v.hasText || v.isFinal);
+        const hasSize = !!(v.hasSize || v.isFinal);
+        const step = v.attempts || 1;
+
+        // Step 1: Plain cup of coffee on a pure white background — no place, no mood, no text, no size
+        if (!hasSetting && !hasMood && !hasText && !hasSize) {
+          return `
+            <svg viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="120" fill="#FFFFFF"/>
+              <path d="M98 44 L142 44 L136 86 Q120 92 104 86 Z" fill="#FFFFFF" stroke="#12131A" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M141 53 Q155 53 155 64 Q155 75 138 75" fill="none" stroke="#12131A" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="120" cy="46" rx="19" ry="5" fill="#5C2D12" stroke="#12131A" stroke-width="2"/>
+            </svg>
+          `;
+        }
+
+        const tableFill = hasMood ? '#6E3211' : '#9A6B3E';
+        const tableGrain = hasMood ? '#4A1F08' : '#7A5028';
+        const trayFill = hasMood ? '#D97706' : '#C9974C';
+        const kanakaFill = hasMood ? '#F59E0B' : '#D9A754';
+        const cupFill = '#FFF8E7';
+        const coffeeFill = '#451A03';
+        const glowColor = '#FDE68A';
+        const steamColor = '#FFF8E7';
+
+        let layers = '';
+
+        // Background: neutral old-house wall (Step 2) vs warm cozy golden-lit old house (Step 3+)
+        if (hasMood) {
+          layers += `
+            <defs>
+              <linearGradient id="lvl1WarmBg_${step}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7C3A12"/>
+                <stop offset="100%" stop-color="#291409"/>
+              </linearGradient>
+              <linearGradient id="lvl1Sunbeam_${step}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="120" fill="url(#lvl1WarmBg_${step})"/>
+            <polygon points="18,16 58,16 146,100 68,100" fill="url(#lvl1Sunbeam_${step})"/>
+            <circle cx="204" cy="24" r="28" fill="${glowColor}" opacity="0.22"/>
+            <line x1="204" y1="0" x2="204" y2="16" stroke="#12131A" stroke-width="2.2"/>
+            <polygon points="197,16 211,16 214,28 194,28" fill="#F59E0B" stroke="#12131A" stroke-width="2"/>
+            <circle cx="204" cy="22" r="4" fill="#FFFBEB" opacity="0.9"/>
+          `;
+        } else {
+          // Neutral daylight old Egyptian house wall (بيت قديم) before warm mood is added
+          layers += `
+            <rect width="240" height="120" fill="#F4EDE0"/>
+            <line x1="0" y1="30" x2="240" y2="30" stroke="#E4D8C4" stroke-width="1.5"/>
+            <line x1="0" y1="60" x2="240" y2="60" stroke="#E4D8C4" stroke-width="1.5"/>
+            <line x1="88" y1="0" x2="88" y2="30" stroke="#E4D8C4" stroke-width="1.5"/>
+            <line x1="168" y1="30" x2="168" y2="60" stroke="#E4D8C4" stroke-width="1.5"/>
+          `;
+        }
+
+        // Place (بيت قديم): arched mashrabiya window + wall arch + old wooden table + brass tray + kanaka
+        if (hasSetting) {
+          const winBg = hasMood ? '#FDE68A' : '#DCE7F2';
+          const winOpacity = hasMood ? '0.55' : '0.9';
+          const latticeColor = hasMood ? '#5C260B' : '#7C5330';
+          layers += `
+            <path d="M18 62 L18 32 Q37 10 56 32 L56 62 Z" fill="${winBg}" opacity="${winOpacity}" stroke="#12131A" stroke-width="2.4"/>
+            <line x1="37" y1="20" x2="37" y2="62" stroke="${latticeColor}" stroke-width="2"/>
+            <line x1="18" y1="38" x2="56" y2="38" stroke="${latticeColor}" stroke-width="2"/>
+            <line x1="18" y1="50" x2="56" y2="50" stroke="${latticeColor}" stroke-width="2"/>
+            <rect x="14" y="61" width="46" height="5" rx="2" fill="${tableFill}" stroke="#12131A" stroke-width="2"/>
+            <rect y="84" width="240" height="36" fill="${tableFill}" stroke="#12131A" stroke-width="3"/>
+            <line x1="0" y1="98" x2="240" y2="98" stroke="${tableGrain}" stroke-width="2" opacity="0.6"/>
+            <ellipse cx="124" cy="94" rx="74" ry="12" fill="${trayFill}" stroke="#12131A" stroke-width="3"/>
+            <polygon points="76,52 102,52 108,88 70,88" fill="${kanakaFill}" stroke="#12131A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M76 62 L54 54" stroke="#12131A" stroke-width="5" stroke-linecap="round"/>
+          `;
+        }
+
+        // Main Coffee Cup / Finjan
+        const cupX = hasSetting ? 24 : 0;
+        const cupScale = hasSize ? 1.07 : 1;
+        layers += `
+          <g transform="translate(${cupX}, 0) scale(${cupScale})" transform-origin="120 74">
+            <path d="M100 58 L140 58 L134 88 Q120 93 106 88 Z" fill="${cupFill}" stroke="#12131A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M139 65 Q150 65 150 73 Q150 81 137 81" fill="none" stroke="${hasMood ? cupFill : '#12131A'}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M139 65 Q150 65 150 73 Q150 81 137 81" fill="none" stroke="#12131A" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="120" cy="60" rx="17" ry="4.5" fill="${coffeeFill}" stroke="#12131A" stroke-width="1.8"/>
+            <ellipse cx="120" cy="60" rx="11" ry="2.2" fill="#B45309" opacity="0.65"/>
+          </g>
+        `;
+
+        // Warm rising steam (Step 3+ mood)
+        if (hasMood) {
+          const sx = hasSetting ? 24 : 0;
+          layers += `
+            <path d="M${114 + sx} 50 Q${109 + sx} 40 ${115 + sx} 31" stroke="${steamColor}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.85"/>
+            <path d="M${125 + sx} 48 Q${130 + sx} 38 ${124 + sx} 28" stroke="${steamColor}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.85"/>
+          `;
+        }
+
+        // Text on the card — cleanly extracted, centered, untruncated
+        if (hasText) {
+          const rawCaption = (v.customText || 'قهوة مصرية مظبوطة').trim();
+          const len = rawCaption.length;
+          if (len > 34) {
+            const words = rawCaption.split(/\s+/);
+            const mid = Math.ceil(words.length / 2);
+            const line1 = escapeHtml(words.slice(0, mid).join(' '));
+            const line2 = escapeHtml(words.slice(mid).join(' '));
+            const maxLineLen = Math.max(words.slice(0, mid).join(' ').length, words.slice(mid).join(' ').length);
+            const fontSize = maxLineLen <= 24 ? 8.8 : 7.6;
+            const pillW = Math.min(212, Math.max(140, Math.round(maxLineLen * fontSize * 0.62 + 26)));
+            const pillX = Math.round((240 - pillW) / 2);
+            layers += `
+              <rect x="${pillX}" y="9" width="${pillW}" height="30" rx="12" fill="#FDF6E3" stroke="#12131A" stroke-width="2.2"/>
+              <text x="120" y="21.5" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-size="${fontSize}" font-weight="900" fill="#12131A" font-family="sans-serif">${line1}</text>
+              <text x="120" y="33.5" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-size="${fontSize}" font-weight="900" fill="#12131A" font-family="sans-serif">${line2}</text>
+            `;
+          } else {
+            const caption = escapeHtml(rawCaption);
+            const fontSize = len <= 16 ? 11 : len <= 24 ? 9.5 : 8.2;
+            const pillW = Math.min(212, Math.max(120, Math.round(len * fontSize * 0.62 + 28)));
+            const pillX = Math.round((240 - pillW) / 2);
+            layers += `
+              <rect x="${pillX}" y="11" width="${pillW}" height="22" rx="11" fill="#FDF6E3" stroke="#12131A" stroke-width="2.2"/>
+              <text x="120" y="25.5" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-size="${fontSize}" font-weight="900" fill="#12131A" font-family="sans-serif">${caption}</text>
+            `;
+          }
+        }
+
+        // Right size framing overlay (Step 5)
+        if (hasSize) {
+          const badgeText = escapeHtml(v.sizeLabel || 'مقاس مربع ١:١');
+          layers += `
+            <rect x="8" y="8" width="224" height="104" rx="8" fill="none" stroke="#A3E635" stroke-width="2.4" stroke-dasharray="8 5"/>
+            <path d="M8 22 L8 8 L22 8 M218 8 L232 8 L232 22 M8 98 L8 112 L22 112 M218 112 L232 112 L232 98" fill="none" stroke="#A3E635" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="14" y="92" width="80" height="16" rx="8" fill="#12131A" opacity="0.92"/>
+            <text x="54" y="103" text-anchor="middle" font-size="8.5" font-weight="900" fill="#A3E635" font-family="sans-serif">${badgeText}</text>
+          `;
+        }
+
+        // Final polish sparkles
+        if (v.isFinal) {
+          layers += `
+            <text x="206" y="48" font-size="14" fill="#FDE68A">✦</text>
+            <text x="34" y="76" font-size="12" fill="#A3E635">✦</text>
+          `;
+        }
+
+        return `<svg viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg">${layers}</svg>`;
+      }
+
+      const OUTPUT_SVGS = {
+        emptyFrame: `
+          <svg viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#FFFFFF"/>
+            <rect x="65" y="16" width="110" height="88" rx="8" fill="#FFFFFF" stroke="#12131A" stroke-width="3.5"/>
+            <rect x="76" y="26" width="88" height="68" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"/>
+          </svg>
+        `
+      };
+
+      /* ========================================================
+         5 HANDCRAFTED LEVELS
+         ======================================================== */
+      const LEVELS = [
+        {
+          id: 1,
+          category: 'صورة',
+          mission: 'عايز صورة أعرضها في بوست عن القهوة المصرية',
+          takeaway: 'السر إنك حددت الموضوع (القهوة) مع تفاصيل واضحة زي المكان، المزاج، الكلام على الصورة، والمقاس.',
+          details: [
+            { key: 'setting', ack: 'ضفتلك المكان: بيت قديم!' },
+            { key: 'mood', ack: 'ظبطتلك المزاج الدافئ!' },
+            { key: 'text', ack: 'كتبتلك الكلام على الصورة!' },
+            { key: 'size', ack: 'ظبطتلك المقاس المظبوط!' }
+          ]
+        },
+        {
+          id: 2,
+          category: 'رسالة',
+          mission: 'ابعت رسالة لمديرك تطلب فيها يوم إجازة',
+          takeaway: 'الرسالة نجحت عشان حددت مين المستلم بالظبط، النبرة، اليوم المطلوب، والسبب.',
+          details: [
+            {
+              key: 'recipient',
+              ack: 'تمام، عرفت هبعتها لمين بالظبط!',
+              check(norm) {
+                // Title + following word (name) OR "اسمه ..." OR common Egyptian name with/without title
+                const titleWithName = /(?:مدير|بشمهندس|باشمهندس|استاذ|مستر|دكتور|مهندس|رئيس|مسوول|ابله|مدام|انسه)\s+[\u0600-\u06FF]{2,}/.test(norm);
+                const explicitName = /(?:اسمه|اسمها)\s+[\u0600-\u06FF]{2,}/.test(norm);
+                const yaName = /يا\s+(?:استاذ|بشمهندس|باشمهندس|دكتور|مستر|مدير)?\s*[\u0600-\u06FF]{2,}/.test(norm);
+                const commonNames = [
+                  'احمد', 'محمد', 'محمود', 'طارق', 'كريم', 'خالد', 'عمر', 'عمرو', 'علي',
+                  'حسن', 'حسام', 'مصطفي', 'ابراهيم', 'يوسف', 'شريف', 'هشام', 'تامر',
+                  'ايمن', 'ياسر', 'وائل', 'رامي', 'سامح', 'ساره', 'مني', 'ندي', 'مها',
+                  'دينا', 'ياسمين', 'نور', 'مريم', 'هبه', 'اميره', 'نهي', 'ريهام', 'علاء', 'وليد'
+                ];
+                return titleWithName || explicitName || yaName || hasAnyKeyword(norm, commonNames);
+              }
+            },
+            {
+              key: 'tone',
+              ack: 'حلو، ظبطتلك نبرة الكلام!',
+              keywords: [
+                'رسمي', 'مودب', 'ادب', 'ودود', 'محترم', 'احترام', 'لطيف', 'مهذب',
+                'شيك', 'لو سمحت', 'من فضلك', 'بعد اذنك', 'نبره', 'اسلوب', 'مهني',
+                'احترافي', 'بذوق', 'ذوق', 'حضرتك', 'تحيه', 'السلام عليكم', 'صباح الخير', 'مساء الخير'
+              ]
+            },
+            {
+              key: 'day',
+              ack: 'تمام، حددت اليوم المطلوب!',
+              keywords: [
+                'بكره', 'غدا', 'الاحد', 'احد', 'الاتنين', 'الاثنين', 'اتنين', 'اثنين',
+                'التلات', 'الثلاثاء', 'تلات', 'الاربع', 'اربعاء', 'اربع', 'الخميس', 'خميس',
+                'الجمعه', 'جمعه', 'السبت', 'سبت', 'النهارده', 'الاسبوع الجاي', 'تاريخ',
+                /يوم\s+\d+/, /\d+\s*\/\s*\d+/,
+                'يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوفمبر', 'ديسمبر'
+              ]
+            },
+            {
+              key: 'reason',
+              ack: 'واضح، ضفت السبب في الرسالة!',
+              keywords: [
+                'ظرف', 'ظروف', 'عائل', 'اسر', 'تعب', 'مريض', 'مرض', 'دكتور', 'طبيب',
+                'مستشفي', 'عياده', 'مشوار', 'سفر', 'فرح', 'امتحان', 'شخصي', 'طارئ',
+                'راحه', 'صداع', 'اسنان', 'حكوم', 'بنك', 'اوراق', 'ورق', 'عشان',
+                'بسبب', 'لان', 'صحي', 'عمليه', 'ارهاق', 'اجهاد', 'مناسبه', 'جواز',
+                'والد', 'ماما', 'بابا', 'ابني', 'بنتي', 'اخويا', 'اختي', 'ميعاد', 'كشف'
+              ]
+            }
+          ],
+          buildWrongResponse(missing) {
+            if (missing.includes('recipient')) {
+              return {
+                speech: 'فهمت إنك عايز تبعت رسالة إجازة... بس مقلتليش اسم مديرك، فبعتها لنفسي!',
+                cardBody: 'إلى: زكي (نفسي)\n«أنا عايز يوم إجازة!»\nالرد الفوري من زكي: «موافق يا سيدي، إجازة سعيدة!»',
+                nudge: 'لسه مش فاهم أبعتها لمين بالظبط (اللقب والاسم) وإزاي أكتبها.'
+              };
+            }
+            if (missing.includes('tone')) {
+              return {
+                speech: 'عرفت هبعتها لمين! بس مقلتليش النبرة... فكتبتها بنبرة عيال!',
+                cardBody: '«إزيك يا معلم، بقولك إيه أنا مش جاي الشغل وعايز أجازة عشان ماليش مزاج، سلام بقى!»',
+                nudge: 'لسه مش فاهم أكتبله بأي نبرة (رسمي، مؤدب، ودود).'
+              };
+            }
+            if (missing.includes('day')) {
+              return {
+                speech: 'رسالة محترمة جداً! بس مقلتليش أنهي يوم... فطلبتلك إجازة مفتوحة مدى الحياة!',
+                cardBody: '«تحية طيبة وبعد، أستأذن حضرتك في إجازة بدايةً من أي يوم كده لحد ما أرجع بمزاجي.»',
+                nudge: 'لسه مش فاهم إنت عايز الإجازة يوم إيه أو تاريخ كام بالظبط.'
+              };
+            }
+            return {
+              speech: 'الرسالة شكلها شيك أوي! بس مقلتليش السبب... فألّفت سبب من عندي!',
+              cardBody: '«أستأذن حضرتك في يوم إجازة عشان الكنبة وحشاني ومحتاج أقعد أتفرج على الحيطة.»',
+              nudge: 'لسه مش فاهم إيه سبب الإجازة اللي أكتبه للمدير.'
+            };
+          },
+          buildSuccessResponse() {
+            return {
+              speech: 'فهمت إنك عايز رسالة محترمة ومحددة لمديرك باليوم والسبب!',
+              cardBody: '«صباح الخير، أستأذن حضرتك في يوم إجازة في الميعاد المحدد بسبب الظرف اللي ذكرته، وهتابع أي شغل ضروري قبلها. شكراً لتفهم حضرتك.»'
+            };
+          }
+        },
+        {
+          id: 3,
+          category: 'معلومة',
+          mission: 'عايز أعرف حاجة عن السوق',
+          takeaway: 'المعلومة طلعت مفيدة عشان حددت الموضوع، النطاق، الصيغة، والحد الزمني.',
+          details: [
+            {
+              key: 'topic',
+              ack: 'تمام، عرفت إنت بتسأل عن أنهي مجال!',
+              keywords: [
+                'عقار', 'شقق', 'شقه', 'ذهب', 'دهب', 'اسهم', 'بورصه', 'عربي', 'سيار',
+                'اكل', 'طعام', 'مطاع', 'ملابس', 'هدوم', 'موبايل', 'تليفون', 'تكنولوج',
+                'برمج', 'عملات', 'دولار', 'تجاره', 'الكترون', 'اثاث', 'موبيليا', 'سياح',
+                'شغل', 'وظا', 'وظيف', 'تسويق', 'شحن', 'ادويه', 'دوا', 'تعليم', 'اسعار',
+                'اقتصاد', 'تجزئه', 'مبيعات', 'استثمار', 'كافيهات', 'طاقة', 'زراع', 'العمل'
+              ]
+            },
+            {
+              key: 'scope',
+              ack: 'حلو، ركزتلك على النطاق الجغرافي الصح!',
+              keywords: [
+                'مصر', 'قاهره', 'اسكندريه', 'جيزه', 'صعيد', 'دلتا', 'محلي',
+                'عربي', 'خليج', 'سعودي', 'دبي', 'امارات', 'شرق اوسط',
+                'التجمع', 'زايد', 'اكتوبر', 'المعادي', 'الساحل', 'مدينه نصر'
+              ]
+            },
+            {
+              key: 'format',
+              ack: 'جميل، نظمتهالك في الصيغة اللي طلبتها!',
+              keywords: [
+                'نقط', 'نقاط', 'جدول', 'مختصر', 'ملخص', 'تلخيص', 'مقارن',
+                'قايم', 'قائم', 'ارقام', 'سطور', 'سطر', 'اختصار', 'قصير',
+                'سريع', 'ببساطه', 'مرتب', 'مرقم', 'بنود', 'عناوين'
+              ]
+            },
+            {
+              key: 'timeframe',
+              ack: 'تمام، حددت الفترة الزمنية!',
+              keywords: [
+                'اخر سن', 'السنه', 'سنه', 'عام', '2023', '2024', '2025', '2026', '2027',
+                'الشهر', 'شهور', 'حاليا', 'دلوقتي', 'اليوم', 'اسبوع', 'موخرا',
+                'الماضي', 'فاتت', 'جديد', 'حديث', 'الربع', 'النهارده', 'الفتره الاخيره', 'الايام دي'
+              ]
+            }
+          ],
+          buildWrongResponse(missing) {
+            if (missing.includes('scope')) {
+              return {
+                speech: 'فهمت إنك عايز تعرف عن «السوق»... فشرحتلك سوق الأسهم في اليابان في باراجراف طويل!',
+                cardBody: 'شهدت بورصة طوكيو تقلبات تاريخية في مؤشر نيكاي منذ الثمانينات مروراً بأسعار سمك التونة في سوق تسوكيجي وصناعة الروبوتات اليابانية وتأثير الين على الصادرات الآسيوية عبر عقود متتالية من التداول المستمر دون توقف...',
+                wallOfText: true,
+                nudge: 'لسه مش فاهم بتسأل عن أنهي سوق بالظبط، وفي أنهي بلد، وعايز الإجابة في شكل إيه ومن إمتى.'
+              };
+            }
+            if (missing.includes('topic')) {
+              return {
+                speech: 'تمام، ركزت على مصر! بس مقلتليش سوق إيه... فجبتلك أسعار الطماطم في سوق الخميس!',
+                cardBody: 'سوق الخضار الأسبوعي: الطماطم بقت حمرا والبطاطس حلوة للتحمير، والجرجير طازة الصبح بدري!',
+                nudge: 'لسه مش فاهم عايز تعرف عن سوق إيه بالظبط (عقارات، ذهب، عربيات، شغل).'
+              };
+            }
+            if (missing.includes('format')) {
+              return {
+                speech: 'الموضوع والبلد تمام! بس مقلتليش الصيغة... فكتبتلك باراجراف واحد طويل من غير نفس!',
+                cardBody: 'السوق يشهد تحركات متعددة ومستمرة نتيجة تغير العرض والطلب وتأثر التكاليف التشغيلية وتوسع المشاريع الجديدة وزيادة المنافسة بين الشركات المحلية والإقليمية مما يؤدي لتغيرات متلاحقة في الأسعار والاتجاهات العامة بشكل يومي ومستمر وطويل جداً...',
+                wallOfText: true,
+                nudge: 'لسه مش فاهم تحب أعرضلك المعلومة إزاي (٣ نقط، جدول، ملخص قصير).'
+              };
+            }
+            return {
+              speech: 'نظمتهالك حلو أوي! بس مقلتليش عن أنهي فترة... فجبتلك بيانات سنة ١٩٩٥!',
+              cardBody: '• الأسعار سنة ١٩٩٥ كانت هادية جداً.\n• الموبايل أبو إريال لسه نازل جديد.\n• التوقعات بتقول إن الإنترنت هينتشر قريب!',
+              nudge: 'لسه مش فاهم عايز معلومات عن أنهي فترة زمنية (آخر سنة، دلوقتي).'
+            };
+          },
+          buildSuccessResponse() {
+            return {
+              speech: 'فهمت إنك عايز ملخص مرتب ومحدد عن السوق اللي اخترته في مصر خلال الفترة الأخيرة!',
+              cardBody: '• الطلب زاد على الخيارات الاقتصادية والحلول العملية.\n• الأسعار اتحركت بشكل ملحوظ مع تغير التكاليف.\n• الفرص الأقوى دلوقتي في الجودة العالية والبيع أونلاين.'
+            };
+          }
+        },
+        {
+          id: 4,
+          category: 'خطة',
+          mission: 'اعمل لي خطة أتعلم فيها مهارة جديدة',
+          takeaway: 'الخطة طلعت عملية عشان حددت المهارة، المدة، وقتك اليومي، وصيغة الخطة.',
+          details: [
+            {
+              key: 'skill',
+              ack: 'يا سلام! عرفت المهارة اللي عايز تتعلمها!',
+              keywords: [
+                'برمج', 'كود', 'انجليزي', 'انجلش', 'لغه', 'الماني', 'فرنساوي', 'اسباني',
+                'تصميم', 'جرافيك', 'فوتوشوب', 'طبخ', 'حلويات', 'جيتار', 'عود', 'بيانو',
+                'موسيقي', 'تصوير', 'فوتوغراف', 'مونتاج', 'فيديو', 'رسم', 'تسويق',
+                'شطرنج', 'سباح', 'اكسل', 'بايثون', 'كتاب', 'خط', 'خياط', 'ذكاء اصطناعي',
+                'يوجا', 'تداول', 'محاسب', 'مبيعات', 'القاء', 'تقديم', 'سواقه', 'قياده',
+                'تطوير', 'ويب', 'تطبيقات', 'ديزاين', 'كروشيه', 'ميك اب', 'تصليح'
+              ]
+            },
+            {
+              key: 'duration',
+              ack: 'تمام، ظبطتلك مدة الخطة!',
+              keywords: [
+                'اسبوع', 'شهر', 'اسبوعين', 'شهرين', 'يومين', 'لمده', 'خلال',
+                /(?:^|\s)(?:\d+|سبع|سبعه|عشر|عشره|خمس|خمسه|تلات|ثلاث|اربع|اربعه|ست|سته)\s*(?:ايام|يوم|اسابيع|شهور)/
+              ]
+            },
+            {
+              key: 'dailyTime',
+              ack: 'حلو، احترمت وقتك اليومي!',
+              keywords: [
+                'ساعه', 'ساعتين', 'ساعات', 'دقيق', 'دقايق', 'نص ساع', 'ربع ساع',
+                'كل يوم', 'يوميا', 'في اليوم', 'باليوم', '30', '15', '20', '45', '60'
+              ]
+            },
+            {
+              key: 'format',
+              ack: 'ممتاز، رتبتهالك بالشكل اللي عايزه!',
+              keywords: [
+                'جدول', 'نقط', 'نقاط', 'خطوات', 'خطوه', 'قائم', 'قايم', 'مهام',
+                'مقسم', 'يوم بيوم', 'باليوم', 'مرقم', 'تحدي', 'مختصر', 'ملخص', 'مراحل', 'ترتيب'
+              ]
+            }
+          ],
+          buildWrongResponse(missing) {
+            if (missing.includes('skill')) {
+              return {
+                speech: 'فهمت إنك عايز تتعلم «مهارة»... فعملتلك خطة ٦ شهور لتعليم المشي على الحبل!',
+                cardBody: 'الشهر ١: اشتري حبل طويل.\nالشهر ٢: اقف على رجل واحدة.\nالشهر ٣–٦: امشي فوق السطوح وتوازن!',
+                nudge: 'لسه مش فاهم عايز تتعلم أنهي مهارة بالظبط، وفي مدة قد إيه، وكام دقيقة في اليوم.'
+              };
+            }
+            if (missing.includes('duration')) {
+              return {
+                speech: 'مهارة تحفة! بس مقلتليش في قد إيه... فعملتلك خطة ٦ شهور طويلة فيها ١٨٠ درس!',
+                cardBody: 'الأسبوع ١ لحد الأسبوع ٢٤: دراسة نظرية عميقة كل يوم لحد ما تنسى بدأت ليه أصلاً!',
+                nudge: 'لسه مش فاهم عايز الخطة دي على مدة قد إيه (أسبوع، ٧ أيام، شهر).'
+              };
+            }
+            if (missing.includes('dailyTime')) {
+              return {
+                speech: 'المهارة والمدة تمام! بس مقلتليش فاضي قد إيه كل يوم... فحطيتلك ١٤ ساعة مذاكرة يومياً!',
+                cardBody: 'من ٦ الصبح لحد ٨ بالليل: تدريب متواصل من غير راحة ولا أكل ولا نوم!',
+                nudge: 'لسه مش فاهم تقدر تخصص كام ساعة أو دقيقة في اليوم.'
+              };
+            }
+            return {
+              speech: 'كل التفاصيل عندي، بس مقلتليش شكل الخطة إيه... فكتبتلك كل الأيام سايحة في فقرة واحدة!',
+              cardBody: 'ابدأ بالأساسيات وبعدين طبق شوية وحاول تراجع تاني يوم وبعدها اعمل مشروع صغير وكمل باقي الأيام بنفس الطريقة من غير ما تفصل بينهم عشان كله يخش في بعضه...',
+              wallOfText: true,
+              nudge: 'لسه مش فاهم تحب شكل الخطة إيه (جدول، نقط، خطوات يوم بيوم).'
+            };
+          },
+          buildSuccessResponse() {
+            return {
+              speech: 'فهمت إنك عايز خطة عملية ومرتبة على قد وقتك اليومي بالظبط!',
+              table: [
+                ['اليوم ١ – ٢', 'الأساسيات وتطبيق سريع'],
+                ['اليوم ٣ – ٥', 'تمارين عملية خطوة بخطوة'],
+                ['اليوم ٦ – ٧', 'مشروع صغير ومراجعة']
+              ]
+            };
+          }
+        },
+        {
+          id: 5,
+          category: 'أتمتة',
+          mission: 'خلي حد يفكرني بحاجة كل أسبوع',
+          takeaway: 'الأتمتة اشتغلت صح عشان حددت اليوم والساعة، الوسيلة، وشرط الاستثناء.',
+          details: [
+            {
+              key: 'schedule',
+              ack: 'تمام، ظبطتلك اليوم والساعة بالظبط!',
+              check(norm) {
+                const hasDay = hasAnyKeyword(norm, [
+                  'جمعه', 'خميس', 'احد', 'سبت', 'اتنين', 'اثنين', 'تلات', 'ثلاثاء', 'اربع'
+                ]);
+                const hasTime = hasAnyKeyword(norm, [
+                  'ساعه', 'صباح', 'صبح', 'مساء', 'ليل', 'ضهر', 'ظهر', 'عصر', 'مغرب', 'فجر',
+                  /\d+/
+                ]);
+                return hasDay && hasTime;
+              }
+            },
+            {
+              key: 'channel',
+              ack: 'حلو، عرفت هبعتلك التذكير على إيه!',
+              keywords: [
+                'واتس', 'ايميل', 'بريد', 'رساله', 'اشعار', 'تنبيه', 'موبايل',
+                'تليفون', 'تليجرام', 'تقويم', 'منبه', 'جرس', 'مكالمه', 'تطبيق', 'اس ام اس'
+              ]
+            },
+            {
+              key: 'exception',
+              ack: 'ذكي جداً! ضفت شرط الاستثناء عشان ما أزعجكش!',
+              keywords: [
+                'الا لو', 'من غير ما', 'لو مش', 'ما عدا', 'ماعدا', 'بشرط', 'غير لو',
+                'متبعتش', 'ما تبعتش', 'لا تبعت', 'متفكرنيش', 'ما تفكرنيش',
+                'لو خلصت', 'لو عملت', 'لو اجازه', 'لو كنت', 'لو مسافر', 'استثناء',
+                'باستثناء', 'بدون ما', 'لو تم', 'لو نايم', 'لو مشغول', 'اذا لم', 'ان لم', 'الا اذا'
+              ]
+            }
+          ],
+          buildWrongResponse(missing, matched, norm) {
+            if (missing.includes('schedule')) {
+              const hasDayOnly = hasAnyKeyword(norm, ['جمعه', 'خميس', 'احد', 'سبت', 'اتنين', 'اثنين', 'تلات', 'ثلاثاء', 'اربع']);
+              const hasTimeOnly = hasAnyKeyword(norm, ['ساعه', 'صباح', 'صبح', 'مساء', 'ليل', 'ضهر', 'ظهر', 'عصر', 'مغرب', /\d+/]);
+              if (hasDayOnly && !hasTimeOnly) {
+                return {
+                  speech: 'عرفت اليوم! بس مقلتليش الساعة كام... فظبطت المنبه يرن كل دقيقة طول اليوم!',
+                  cardBody: '🔔 ١٢:٠١ ص — افتكر!\n🔔 ١٢:٠٢ ص — افتكر!\n🔔 ١٢:٠٣ ص — افتكر! (١٤٤٠ تنبيه في اليوم)',
+                  nudge: 'لسه مش فاهم أبعتلك التذكير الساعة كام بالظبط.'
+                };
+              }
+              if (hasTimeOnly && !hasDayOnly) {
+                return {
+                  speech: 'عرفت الساعة! بس مقلتليش أنهي يوم في الأسبوع... فظبطته يرن كل يوم!',
+                  cardBody: '🔔 سبت، أحد، إثنين، ثلاثاء، أربعاء، خميس، جمعة — رن متواصل كل يوم!',
+                  nudge: 'لسه مش فاهم أنهي يوم في الأسبوع بالظبط.'
+                };
+              }
+              return {
+                speech: 'فهمت إنك عايز تذكير... بس مقلتليش اليوم والساعة، فظبطته يرن كل دقيقة!',
+                cardBody: '🔔 تنبيه كل دقيقة ٢٤ ساعة في اليوم!\n«افتكر! افتكر! افتكر!»',
+                nudge: 'لسه مش فاهم أنهي يوم والساعة كام، وعلى أي وسيلة، وإمتى أوقف.'
+              };
+            }
+            if (missing.includes('channel')) {
+              return {
+                speech: 'ظبطتلك اليوم والساعة! بس مقلتليش أبعته على إيه... فبعته على القناة الغلط!',
+                cardBody: '🕊️ تم حجز حمام زاجل + ميكروفون في الشارع ينادي عليك في الميعاد!',
+                nudge: 'لسه مش فاهم أفكرك عن طريق إيه (واتساب، إيميل، إشعار).'
+              };
+            }
+            return {
+              speech: 'الميعاد والوسيلة تمام! بس مقلتليش إمتى أوقف... فهفضل أزن حتى لو إجازة أو خلصت!',
+              cardBody: '🔔 تنبيه: افتكر تعمل الحاجة.\n«حتى لو إنت في إجازة أو خلصتها فعلاً، هبعتلك برضو!»',
+              nudge: 'لسه مش فاهم إيه الاستثناء (مثلاً: «إلا لو...» أو «من غير ما...»).'
+            };
+          },
+          buildSuccessResponse() {
+            return {
+              speech: 'فهمت الأتمتة بالظبط! تذكير أسبوعي مظبوط على الساعة، على الوسيلة الصح، ومن غير إزعاج!',
+              cardBody: '✅ الميعاد: محدد باليوم والساعة كل أسبوع.\n✅ الوسيلة: القناة اللي اخترتها.\n✅ الاستثناء: متفعّل عشان يوقف وقت ما قلت.'
+            };
+          }
+        }
+      ];
+
+      /* ========================================================
+         PURE WEBAUDIO SOUND & SUBTLE BGM ENGINE
+         ======================================================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.bgmGain = null;
+          this.sfxGain = null;
+          this.muted = false;
+          this.unlocked = false;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+        }
+
+        init() {
+          if (this.unlocked) {
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          try {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : 1;
+            this.masterGain.connect(this.ctx.destination);
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.value = 0.55;
+            this.sfxGain.connect(this.masterGain);
+
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.value = 0.055;
+            this.bgmGain.connect(this.masterGain);
+
+            this.unlocked = true;
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            this.startBgm();
+          } catch (_) {
+            // Audio unavailable
+          }
+        }
+
+        setMuted(muted) {
+          this.muted = !!muted;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.03);
+          }
+        }
+
+        toggleMute() {
+          this.init();
+          this.setMuted(!this.muted);
+          return this.muted;
+        }
+
+        startBgm() {
+          if (this.bgmTimer || !this.ctx) return;
+          // Playful cozy marimba-like pentatonic loop (C major / warm playful groove)
+          const notes = [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 392.0];
+          const bass = [130.81, 0, 146.83, 0, 164.81, 0, 146.83, 0];
+          this.bgmTimer = window.setInterval(() => {
+            if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+            const now = this.ctx.currentTime;
+            const idx = this.bgmStep % notes.length;
+            this.bgmStep++;
+
+            const freq = notes[idx];
+            if (freq > 0) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.28, now + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+              osc.connect(g);
+              g.connect(this.bgmGain);
+              osc.start(now);
+              osc.stop(now + 0.36);
+            }
+
+            const bFreq = bass[idx];
+            if (bFreq > 0) {
+              const oscB = this.ctx.createOscillator();
+              const gB = this.ctx.createGain();
+              oscB.type = 'triangle';
+              oscB.frequency.setValueAtTime(bFreq, now);
+              gB.gain.setValueAtTime(0.001, now);
+              gB.gain.linearRampToValueAtTime(0.18, now + 0.03);
+              gB.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+              oscB.connect(gB);
+              gB.connect(this.bgmGain);
+              oscB.start(now);
+              oscB.stop(now + 0.45);
+            }
+          }, 420);
+        }
+
+        playClick() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+          g.gain.setValueAtTime(0.22, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+
+        playSend() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.075);
+          g.gain.setValueAtTime(0.24, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+
+        playStampDrop() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Punchy rubber stamp thud
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(46, now + 0.25);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.setValueAtTime(0.45, now + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now + 0.11);
+          osc.stop(now + 0.29);
+        }
+
+        playBonkWhistle() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // 1. Punchy cartoon bonk
+          const bonk = this.ctx.createOscillator();
+          const bonkG = this.ctx.createGain();
+          bonk.type = 'triangle';
+          bonk.frequency.setValueAtTime(240, now);
+          bonk.frequency.exponentialRampToValueAtTime(72, now + 0.095);
+          bonkG.gain.setValueAtTime(0.55, now);
+          bonkG.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          bonk.connect(bonkG);
+          bonkG.connect(this.sfxGain);
+          bonk.start(now);
+          bonk.stop(now + 0.12);
+
+          // 2. Sliding downward cartoon whistle
+          const whis = this.ctx.createOscillator();
+          const whisG = this.ctx.createGain();
+          whis.type = 'sine';
+          whis.frequency.setValueAtTime(940, now + 0.08);
+          whis.frequency.exponentialRampToValueAtTime(260, now + 0.42);
+          whisG.gain.setValueAtTime(0.001, now + 0.08);
+          whisG.gain.linearRampToValueAtTime(0.28, now + 0.11);
+          whisG.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+          whis.connect(whisG);
+          whisG.connect(this.sfxGain);
+          whis.start(now + 0.08);
+          whis.stop(now + 0.46);
+        }
+
+        playSuccessChime() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const chord = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
+          chord.forEach((freq, i) => {
+            const t = now + i * 0.065;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.28, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(g);
+            g.connect(this.sfxGain);
+            osc.start(t);
+            osc.stop(t + 0.45);
+          });
+        }
+
+        playStarPop(index) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const freqs = [587.33, 739.99, 880.0];
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freqs[index % 3], now);
+          osc.frequency.exponentialRampToValueAtTime(freqs[index % 3] * 1.18, now + 0.12);
+          g.gain.setValueAtTime(0.26, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      }
+
+      /* ========================================================
+         CELEBRATION SPARKLE CANVAS (LIGHTWEIGHT 60FPS FX)
+         ======================================================== */
+      class SparkleFX {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.particles = [];
+          this.running = true;
+          this.lastTs = 0;
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        }
+
+        resize() {
+          const rect = this.canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = Math.max(1, rect.width);
+          this.height = Math.max(1, rect.height);
+          this.canvas.width = Math.round(this.width * dpr);
+          this.canvas.height = Math.round(this.height * dpr);
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        burst(count = 28) {
+          const colors = ['#A3E635', '#F59E0B', '#FDF6E3', '#38BDF8', '#FB7185'];
+          const cx = this.width * 0.5;
+          const cy = this.height * 0.42;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const speed = 75 + Math.random() * 170;
+            this.particles.push({
+              x: cx + (Math.random() - 0.5) * 40,
+              y: cy + (Math.random() - 0.5) * 30,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 70,
+              size: 4 + Math.random() * 6,
+              color: colors[i % colors.length],
+              life: 0,
+              maxLife: 0.9 + Math.random() * 0.7,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 8
+            });
+          }
+        }
+
+        step(dt) {
+          if (!this.ctx) return;
+          this.ctx.clearRect(0, 0, this.width, this.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.life += dt;
+            if (p.life >= p.maxLife) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            p.vy += 260 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vrot * dt;
+
+            const alpha = Math.max(0, 1 - p.life / p.maxLife);
+            this.ctx.save();
+            this.ctx.globalAlpha = alpha;
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rot);
+            this.ctx.fillStyle = p.color;
+            // 4-point star sparkle
+            const s = p.size;
+            this.ctx.beginPath();
+            this.ctx.moveTo(0, -s);
+            this.ctx.quadraticCurveTo(0, 0, s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, s);
+            this.ctx.quadraticCurveTo(0, 0, -s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, -s);
+            this.ctx.fill();
+            this.ctx.restore();
+          }
+        }
+      }
+
+      /* ========================================================
+         STORAGE & GAME STATE
+         ======================================================== */
+      const STORAGE_KEY = 'fahimny_ghalat_save_v1';
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.stars) && parsed.stars.length === LEVELS.length) {
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function saveProgress(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      const sound = new SoundEngine();
+      const fx = new SparkleFX(document.getElementById('fx-canvas'));
+
+      const saved = loadProgress() || {
+        currentLevelIndex: 0,
+        stars: [0, 0, 0, 0, 0],
+        completed: [false, false, false, false, false],
+        muted: false
+      };
+
+      sound.muted = !!saved.muted;
+
+      function createInitialLevel1Visual() {
+        return {
+          attempts: 0,
+          hasSetting: false,
+          hasMood: false,
+          hasText: false,
+          hasSize: false,
+          isBW: false,
+          sizeLabel: '',
+          customText: ''
+        };
+      }
+
+      const state = {
+        screen: 'title', // 'title' | 'playing' | 'gameover'
+        levelCompleteOpen: false,
+        levelIndex: saved.currentLevelIndex || 0,
+        stars: [...saved.stars],
+        completed: [...saved.completed],
+        tries: 0,
+        matchedKeys: new Set(),
+        level1Visual: createInitialLevel1Visual(),
+        isThinking: false,
+        paused: false
+      };
+
+      /* ========================================================
+         DOM REFERENCES
+         ======================================================== */
+      const elScreenStart = document.getElementById('screen-start');
+      const elScreenLevel = document.getElementById('screen-level');
+      const elScreenFinal = document.getElementById('screen-final');
+      const elOverlayComplete = document.getElementById('overlay-complete');
+
+      const elStartZakiSlot = document.getElementById('start-zaki-slot');
+      const elStartZakiStage = document.getElementById('start-zaki-stage');
+      const elStartSpeech = document.getElementById('start-zaki-speech');
+      const elSavedPill = document.getElementById('saved-progress-pill');
+
+      const elBtnStart = document.getElementById('btn-start');
+      const elBtnAudioStart = document.getElementById('btn-audio-start');
+      const elBtnAudioLevel = document.getElementById('btn-audio-level');
+      const elBtnRetry = document.getElementById('btn-retry-level');
+
+      const elLevelBadge = document.getElementById('level-number-badge');
+      const elLevelCat = document.getElementById('level-category-pill');
+      const elMissionCard = document.getElementById('mission-card');
+      const elMissionText = document.getElementById('mission-text');
+      const elTriesPill = document.getElementById('tries-pill');
+      const elChat = document.getElementById('chat-container');
+      const elForm = document.getElementById('chat-form');
+      const elInput = document.getElementById('prompt-input');
+      const elBtnSend = document.getElementById('btn-send');
+
+      const elCompleteZaki = document.getElementById('complete-zaki-slot');
+      const elCompleteStars = document.getElementById('complete-stars');
+      const elCompleteTakeaway = document.getElementById('complete-takeaway');
+      const elBtnNext = document.getElementById('btn-next-level');
+
+      const elFinalZaki = document.getElementById('final-zaki-slot');
+      const elFinalTotalStars = document.getElementById('final-total-stars');
+      const elFinalBreakdown = document.getElementById('final-breakdown');
+      const elFinalComment = document.getElementById('final-comment');
+      const elBtnPlayAgain = document.getElementById('btn-play-again');
+
+      /* ========================================================
+         UI HELPERS
+         ======================================================== */
+      function getTotalStars() {
+        return state.stars.reduce((a, b) => a + b, 0);
+      }
+
+      function persist() {
+        saveProgress({
+          currentLevelIndex: state.levelIndex,
+          stars: state.stars,
+          completed: state.completed,
+          muted: sound.muted
+        });
+      }
+
+      function updateAudioButtons() {
+        elBtnAudioStart.textContent = sound.muted ? '🔇 مكتوم' : '🔊 الصوت';
+        elBtnAudioLevel.textContent = sound.muted ? '🔇' : '🔊';
+      }
+
+      function showScreen(name) {
+        elScreenStart.classList.toggle('active', name === 'title');
+        elScreenLevel.classList.toggle('active', name === 'playing');
+        elScreenFinal.classList.toggle('active', name === 'gameover');
+        state.screen = name;
+        if (name !== 'playing') {
+          elOverlayComplete.classList.remove('active');
+          state.levelCompleteOpen = false;
+        }
+        syncGameHandle();
+      }
+
+      function updateSavedProgressPill() {
+        const doneCount = state.completed.filter(Boolean).length;
+        const total = getTotalStars();
+        if (doneCount > 0) {
+          elSavedPill.textContent = `⭐ ${toArNum(total)} من ${toArNum(LEVELS.length * 3)} • خلّصت ${toArNum(doneCount)} من ${toArNum(LEVELS.length)}`;
+          elSavedPill.classList.add('visible');
+        } else {
+          elSavedPill.classList.remove('visible');
+        }
+      }
+
+      function scrollChatToBottom() {
+        elChat.scrollTop = elChat.scrollHeight;
+      }
+
+      function createStarSVG(filled) {
+        const fill = filled ? '#F59E0B' : '#E5DCC5';
+        const stroke = filled ? '#12131A' : '#B8AF96';
+        return `
+          <svg class="star-svg ${filled ? 'earned' : ''}" viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22"
+                     fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+
+      function appendPlayerMessage(text) {
+        const row = document.createElement('div');
+        row.className = 'msg-row player';
+        row.innerHTML = `
+          <div class="msg-bubble">
+            <div class="msg-sender">أنت</div>
+            <p class="msg-text"></p>
+            <span class="msg-time">${formatArabicTime()}</span>
+          </div>
+        `;
+        row.querySelector('.msg-text').textContent = text;
+        elChat.appendChild(row);
+        scrollChatToBottom();
+      }
+
+      function appendZakiMessage({ expression = 'idle', speech, subline = '', ackText = '', nudge = '', output = null, variant = 'normal' }) {
+        const row = document.createElement('div');
+        row.className = `msg-row zaki ${variant}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = 'msg-avatar';
+        avatar.innerHTML = renderZakiSVG(expression, 36, false);
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+
+        let html = `<div class="msg-sender">زكي</div>`;
+        if (ackText) {
+          html += `<div class="msg-ack">✓ ${ackText}</div>`;
+        }
+        html += `<p class="msg-text">${speech}</p>`;
+        if (subline) {
+          html += `<p class="msg-subline">${subline}</p>`;
+        }
+
+        if (output) {
+          const isRight = variant === 'success';
+          const cardCls = isRight ? 'is-right' : (output.plainCard ? 'is-plain' : 'is-wrong');
+          html += `<div class="zaki-output-card ${cardCls}">`;
+          html += `<div class="output-tag ${isRight ? 'right' : 'wrong'}">${isRight ? '✨ نتيجة زكي' : '😅 تنفيذ زكي الحرفي'}</div>`;
+          if (output.visual) {
+            html += `<div class="output-visual ${output.whiteVisual ? 'is-white' : ''}">${output.visual}</div>`;
+          }
+          if (output.table) {
+            html += `<table class="output-table"><thead><tr><th>الأيام</th><th>المطلوب</th></tr></thead><tbody>`;
+            for (const [col1, col2] of output.table) {
+              html += `<tr><td>${col1}</td><td>${col2}</td></tr>`;
+            }
+            html += `</tbody></table>`;
+          } else if (output.cardBody) {
+            html += `<div class="output-body ${output.wallOfText ? 'wall-of-text' : ''}">${output.cardBody}</div>`;
+          }
+          html += `</div>`;
+        }
+
+        if (nudge) {
+          html += `<p class="msg-nudge">💡 ${nudge}</p>`;
+        }
+
+        html += `<span class="msg-time">${formatArabicTime()}</span>`;
+        bubble.innerHTML = html;
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        elChat.appendChild(row);
+        scrollChatToBottom();
+      }
+
+      let typingRow = null;
+      function showTyping() {
+        removeTyping();
+        typingRow = document.createElement('div');
+        typingRow.className = 'msg-row zaki';
+        typingRow.innerHTML = `
+          <div class="msg-avatar">${renderZakiSVG('idle', 36, false)}</div>
+          <div class="msg-bubble">
+            <div class="typing-dots" aria-label="زكي بيفكر">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        `;
+        elChat.appendChild(typingRow);
+        scrollChatToBottom();
+      }
+
+      function removeTyping() {
+        if (typingRow && typingRow.parentNode) {
+          typingRow.parentNode.removeChild(typingRow);
+        }
+        typingRow = null;
+      }
+
+      /* ========================================================
+         LEVEL FLOW & MATCHING ENGINE
+         ======================================================== */
+      function startLevel(index) {
+        const clamped = Math.max(0, Math.min(LEVELS.length - 1, index));
+        state.levelIndex = clamped;
+        state.tries = 0;
+        state.matchedKeys = new Set();
+        state.level1Visual = createInitialLevel1Visual();
+        state.isThinking = false;
+        state.levelCompleteOpen = false;
+        elOverlayComplete.classList.remove('active');
+
+        const level = LEVELS[clamped];
+        elLevelBadge.textContent = `المستوى ${toArNum(clamped + 1)} من ${toArNum(LEVELS.length)}`;
+        elLevelCat.textContent = level.category;
+        elMissionText.textContent = level.mission;
+        elTriesPill.textContent = `المحاولة ${toArNum(1)}`;
+
+        // Trigger stamp-drop animation
+        elMissionCard.classList.remove('stamp-drop');
+        void elMissionCard.offsetWidth;
+        elMissionCard.classList.add('stamp-drop');
+        sound.playStampDrop();
+
+        elChat.innerHTML = '';
+        elInput.value = '';
+        elInput.style.height = 'auto';
+        elBtnSend.disabled = false;
+
+        showScreen('playing');
+
+        if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) {
+          elInput.focus({ preventScroll: true });
+        }
+
+        persist();
+        syncGameHandle();
+      }
+
+      function evaluatePrompt(rawText, immediate = false) {
+        const text = rawText.trim();
+        if (!text || state.isThinking || state.levelCompleteOpen) return;
+
+        sound.init();
+        sound.playSend();
+
+        appendPlayerMessage(text);
+        elInput.value = '';
+        elInput.style.height = 'auto';
+
+        state.tries += 1;
+        elTriesPill.textContent = `المحاولة ${toArNum(state.tries + 1)}`;
+
+        const level = LEVELS[state.levelIndex];
+        const norm = normalizeArabic(text);
+
+        const processReply = () => {
+          removeTyping();
+          state.isThinking = false;
+          elBtnSend.disabled = false;
+
+          // Dynamic detail-parsing progression for Level 1
+          if (level.id === 1) {
+            const v = state.level1Visual;
+            v.attempts = state.tries;
+
+            const parsed = parseLevel1Details(text, norm);
+            const anyHit = parsed.hasSetting || parsed.hasMood || parsed.hasText || parsed.hasSize;
+
+            if (!hasArabicLetters(text) && !anyHit) {
+              sound.playBonkWhistle();
+              appendZakiMessage({
+                expression: 'confused',
+                speech: 'مش فاهم الكلام ده يا صاحبي! أنا زكي بفهم عربي بس.',
+                variant: 'wrong'
+              });
+              syncGameHandle();
+              return;
+            }
+
+            const newlyMatched = [];
+            let updatedExisting = false;
+
+            if (parsed.hasSetting) {
+              v.hasSetting = true;
+              if (!state.matchedKeys.has('setting')) {
+                state.matchedKeys.add('setting');
+                newlyMatched.push('setting');
+              }
+            }
+            if (parsed.hasMood) {
+              v.hasMood = true;
+              if (norm.includes('ابيض واسود') || norm.includes('ابيض و اسود')) {
+                v.isBW = true;
+              }
+              if (!state.matchedKeys.has('mood')) {
+                state.matchedKeys.add('mood');
+                newlyMatched.push('mood');
+              }
+            }
+            if (parsed.hasText) {
+              v.hasText = true;
+              if (parsed.extractedCaption) {
+                if (v.customText && v.customText !== parsed.extractedCaption) {
+                  updatedExisting = true;
+                }
+                v.customText = parsed.extractedCaption;
+              } else if (!v.customText) {
+                v.customText = 'قهوة مصرية مظبوطة';
+              }
+              if (!state.matchedKeys.has('text')) {
+                state.matchedKeys.add('text');
+                newlyMatched.push('text');
+              }
+            }
+            if (parsed.hasSize) {
+              const nextSizeLabel = detectLevel1SizeLabel(norm);
+              if (v.hasSize && v.sizeLabel && v.sizeLabel !== nextSizeLabel) {
+                updatedExisting = true;
+              }
+              v.hasSize = true;
+              v.sizeLabel = nextSizeLabel;
+              if (!state.matchedKeys.has('size')) {
+                state.matchedKeys.add('size');
+                newlyMatched.push('size');
+              }
+            }
+
+            const detailLabels = {
+              setting: 'المكان',
+              mood: 'المزاج',
+              text: 'الكلام على الصورة',
+              size: 'المقاس'
+            };
+            const singleAckSpeech = {
+              setting: 'ضفتلك المكان: بيت قديم بترابيزة خشب وشباك.',
+              mood: 'ظبطتلك المزاج الدافئ بالإضاءة الدهبي وبخار القهوة.',
+              text: 'كتبتلك الكلام على الصورة زي ما طلبت.',
+              size: 'ظبطتلك المقاس المظبوط للبوست.'
+            };
+
+            const missing = ['setting', 'mood', 'text', 'size'].filter(k => !state.matchedKeys.has(k));
+
+            if (missing.length === 0) {
+              if (!v.customText) v.customText = 'قهوة مصرية مظبوطة';
+              if (!v.sizeLabel) v.sizeLabel = 'مقاس مربع ١:١';
+
+              elTriesPill.textContent = `اتحلت في ${toArNum(state.tries)} ${state.tries === 1 ? 'محاولة' : 'محاولات'}`;
+              const finalVisual = { ...v, isFinal: true };
+
+              let successSpeech = 'تمام كده! الصورة كاملة بالمكان والمزاج والكلام والمقاس!';
+              if (state.tries === 1) {
+                successSpeech = 'الله عليك! فهمتك من أول مرة — الصورة كاملة بالمكان والمزاج والكلام والمقاس!';
+              } else if (newlyMatched.length === 1 && newlyMatched[0] === 'size') {
+                successSpeech = 'ظبطتلك المقاس المظبوط للبوست، وكده الصورة كاملة بالمكان والمزاج والكلام والمقاس!';
+              } else if (newlyMatched.length > 0) {
+                const addedNames = newlyMatched.map(k => detailLabels[k]).join(' و');
+                successSpeech = `ظبطتلك ${addedNames}، وكده الصورة كاملة بالمكان والمزاج والكلام والمقاس!`;
+              }
+
+              appendZakiMessage({
+                expression: 'proud',
+                speech: successSpeech,
+                output: {
+                  visual: buildLevel1CoffeeSVG(finalVisual)
+                },
+                variant: 'success'
+              });
+
+              const starsEarned = state.tries <= 2 ? 3 : state.tries <= 4 ? 2 : 1;
+              state.stars[state.levelIndex] = Math.max(state.stars[state.levelIndex], starsEarned);
+              state.completed[state.levelIndex] = true;
+              persist();
+
+              sound.playSuccessChime();
+              fx.burst(34);
+
+              const openModal = () => showLevelComplete(starsEarned, level.takeaway);
+              if (immediate) {
+                openModal();
+              } else {
+                window.setTimeout(openModal, 520);
+              }
+            } else {
+              sound.playBonkWhistle();
+
+              let speech = '';
+              let subline = '';
+              const missingMissingLabels = missing.map(k => {
+                if (k === 'setting') return 'مكان';
+                if (k === 'mood') return 'مزاج';
+                if (k === 'text') return 'كلام على الصورة';
+                return 'مقاس';
+              });
+
+              if (state.matchedKeys.size === 0) {
+                speech = 'فهمت من كلامك إنك عايز صورة قهوة. عملتلك الصورة دي.';
+                subline = 'فهمت كلمة (قهوة) وكلمة (صورة) وبس. لسه مافيش مكان ولا مزاج ولا كلام على الصورة ولا مقاس.';
+              } else {
+                if (newlyMatched.length === 1) {
+                  speech = singleAckSpeech[newlyMatched[0]];
+                } else if (newlyMatched.length > 1) {
+                  const addedNames = newlyMatched.map(k => detailLabels[k]).join(' و');
+                  speech = `حلو! ظبطتلك ${addedNames} زي ما طلبت.`;
+                } else if (updatedExisting) {
+                  speech = 'حدثتلك الصورة بالتعديل الجديد زي ما طلبت.';
+                } else {
+                  speech = 'لسه ما ضفتش تفاصيل جديدة للصورة.';
+                }
+
+                if (missing.length === 1) {
+                  subline = `لسه ${detailLabels[missing[0]]} محتاج يتظبط.`;
+                } else {
+                  subline = `لسه مافيش ${missingMissingLabels.join(' ولا ')}.`;
+                }
+              }
+
+              const isPlain = !v.hasMood;
+              appendZakiMessage({
+                expression: 'confused',
+                speech,
+                subline,
+                output: {
+                  visual: buildLevel1CoffeeSVG(v),
+                  plainCard: isPlain,
+                  whiteVisual: isPlain
+                },
+                variant: 'wrong'
+              });
+            }
+
+            if (state.screen === 'playing' && !state.levelCompleteOpen) {
+              elInput.focus({ preventScroll: true });
+            }
+            syncGameHandle();
+            return;
+          }
+
+          // If player didn't type any Arabic letters at all
+          if (!hasArabicLetters(text)) {
+            sound.playBonkWhistle();
+            appendZakiMessage({
+              expression: 'confused',
+              speech: 'مش فاهم الكلام ده يا صاحبي! أنا زكي بفهم عربي بس.',
+              variant: 'wrong'
+            });
+            syncGameHandle();
+            return;
+          }
+
+          // Match each required detail in this message
+          const newlyMatched = [];
+          for (const detail of level.details) {
+            const hit = detail.check ? detail.check(norm) : hasAnyKeyword(norm, detail.keywords);
+            if (hit && !state.matchedKeys.has(detail.key)) {
+              state.matchedKeys.add(detail.key);
+              newlyMatched.push(detail);
+            }
+          }
+
+          const missing = level.details
+            .filter(d => !state.matchedKeys.has(d.key))
+            .map(d => d.key);
+
+          const solved = level.isSolved ? level.isSolved(state.matchedKeys) : missing.length === 0;
+
+          if (solved) {
+            // SUCCESS!
+            elTriesPill.textContent = `اتحلت في ${toArNum(state.tries)} ${state.tries === 1 ? 'محاولة' : 'محاولات'}`;
+            const successOut = level.buildSuccessResponse();
+            appendZakiMessage({
+              expression: 'proud',
+              speech: successOut.speech,
+              output: successOut,
+              variant: 'success'
+            });
+
+            const starsEarned = state.tries === 1 ? 3 : state.tries <= 3 ? 2 : 1;
+            state.stars[state.levelIndex] = Math.max(state.stars[state.levelIndex], starsEarned);
+            state.completed[state.levelIndex] = true;
+            persist();
+
+            sound.playSuccessChime();
+            fx.burst(34);
+
+            const openModal = () => showLevelComplete(starsEarned, level.takeaway);
+            if (immediate) {
+              openModal();
+            } else {
+              window.setTimeout(openModal, 520);
+            }
+          } else {
+            // MISUNDERSTANDING — immediate literal action card
+            sound.playBonkWhistle();
+            const ackText = newlyMatched.length > 0
+              ? newlyMatched[newlyMatched.length - 1].ack
+              : '';
+            const wrong = level.buildWrongResponse(missing, Array.from(state.matchedKeys), norm, text);
+            appendZakiMessage({
+              expression: 'confused',
+              speech: wrong.speech,
+              subline: wrong.subline || '',
+              ackText,
+              nudge: wrong.nudge,
+              output: {
+                visual: wrong.visual,
+                cardBody: wrong.cardBody,
+                wallOfText: wrong.wallOfText,
+                plainCard: !!wrong.plainCard,
+                whiteVisual: !!wrong.whiteVisual
+              },
+              variant: 'wrong'
+            });
+
+            // Keep focus stable in the message box so player can immediately refine
+            if (state.screen === 'playing' && !state.levelCompleteOpen) {
+              elInput.focus({ preventScroll: true });
+            }
+          }
+
+          syncGameHandle();
+        };
+
+        // Act immediately without blocking or blurring the input
+        processReply();
+      }
+
+      function showLevelComplete(starsEarned, takeaway) {
+        state.levelCompleteOpen = true;
+        elCompleteZaki.innerHTML = renderZakiSVG('proud', 112, true);
+        elCompleteTakeaway.textContent = takeaway;
+        elCompleteStars.innerHTML = '';
+
+        for (let i = 0; i < 3; i++) {
+          const holder = document.createElement('div');
+          holder.innerHTML = createStarSVG(false);
+          elCompleteStars.appendChild(holder.firstElementChild);
+        }
+
+        elOverlayComplete.classList.add('active');
+        syncGameHandle();
+
+        // Animate earned stars popping in
+        const starEls = elCompleteStars.querySelectorAll('.star-svg');
+        for (let i = 0; i < starsEarned; i++) {
+          window.setTimeout(() => {
+            if (starEls[i]) {
+              const poly = starEls[i].querySelector('polygon');
+              if (poly) {
+                poly.setAttribute('fill', '#F59E0B');
+                poly.setAttribute('stroke', '#12131A');
+              }
+              starEls[i].classList.add('earned');
+              sound.playStarPop(i);
+            }
+          }, 180 + i * 200);
+        }
+      }
+
+      function showFinalScreen() {
+        const total = getTotalStars();
+        elFinalZaki.innerHTML = renderZakiSVG('proud', 118, true);
+        elFinalTotalStars.textContent = `⭐ ${toArNum(total)} من ${toArNum(LEVELS.length * 3)} نجمة`;
+
+        elFinalBreakdown.innerHTML = LEVELS.map((lvl, idx) => {
+          const s = state.stars[idx] || 0;
+          const starText = '★'.repeat(s) + '☆'.repeat(3 - s);
+          return `
+            <div class="breakdown-cell">
+              <span>${lvl.category}</span>
+              <span class="breakdown-stars" style="color:${s > 0 ? '#D97706' : '#A8A29E'}">${starText}</span>
+            </div>
+          `;
+        }).join('');
+
+        if (total >= 13) {
+          elFinalComment.textContent = 'يا جامد! زكي بقى بيفهمها وهي طايرة... إنت فعلاً أستاذ في كتابة الطلبات الواضحة!';
+        } else if (total >= 9) {
+          elFinalComment.textContent = 'شغل عالي! زكي اتظبط على إيدك وبقى ينفذ الكلام صح من غير لف ودوران.';
+        } else {
+          elFinalComment.textContent = 'عاش! درّبت زكي على كل المهام... جرّب تاني وجيب ٣ نجوم في كل مستوى!';
+        }
+
+        showScreen('gameover');
+        sound.playSuccessChime();
+        fx.burst(42);
+      }
+
+      /* ========================================================
+         EVENTS & INTERACTIONS
+         ======================================================== */
+      // Start screen playful Zaki tap
+      const zakiStartLines = ['أنا جاهز!', 'هفهمك حرفياً!', 'جاهز للتنفيذ!', 'أنا ذكي جداً!'];
+      let zakiStartLineIdx = 0;
+      elStartZakiStage.addEventListener('click', () => {
+        sound.init();
+        sound.playClick();
+        zakiStartLineIdx = (zakiStartLineIdx + 1) % zakiStartLines.length;
+        elStartSpeech.textContent = zakiStartLines[zakiStartLineIdx];
+        const expr = zakiStartLineIdx % 2 === 1 ? 'confused' : 'idle';
+        elStartZakiSlot.innerHTML = renderZakiSVG(expr, 122, false);
+      });
+
+      elBtnStart.addEventListener('click', () => {
+        sound.init();
+        sound.playClick();
+        // Start at first incomplete level, or level 0 if all completed
+        const nextIdx = state.completed.findIndex(done => !done);
+        startLevel(nextIdx === -1 ? 0 : nextIdx);
+      });
+
+      const handleAudioToggle = () => {
+        sound.toggleMute();
+        updateAudioButtons();
+        persist();
+      };
+      elBtnAudioStart.addEventListener('click', handleAudioToggle);
+      elBtnAudioLevel.addEventListener('click', handleAudioToggle);
+
+      elBtnRetry.addEventListener('click', () => {
+        sound.init();
+        sound.playClick();
+        startLevel(state.levelIndex);
+      });
+
+      elBtnSend.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
+
+      elForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        evaluatePrompt(elInput.value);
+      });
+
+      elInput.addEventListener('input', () => {
+        elInput.style.height = 'auto';
+        elInput.style.height = Math.min(elInput.scrollHeight, 112) + 'px';
+      });
+
+      elInput.addEventListener('keydown', (e) => {
+        const isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
+        if (isEnter && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          evaluatePrompt(elInput.value);
+        }
+      });
+
+      elBtnNext.addEventListener('click', () => {
+        sound.init();
+        sound.playClick();
+        elOverlayComplete.classList.remove('active');
+        state.levelCompleteOpen = false;
+        if (state.levelIndex + 1 < LEVELS.length) {
+          startLevel(state.levelIndex + 1);
+        } else {
+          showFinalScreen();
+        }
+      });
+
+      elBtnPlayAgain.addEventListener('click', () => {
+        sound.init();
+        sound.playClick();
+        state.stars = [0, 0, 0, 0, 0];
+        state.completed = [false, false, false, false, false];
+        state.levelIndex = 0;
+        persist();
+        startLevel(0);
+      });
+
+      // Unlock WebAudio on first user gesture anywhere
+      const unlockOnce = () => {
+        sound.init();
+        window.removeEventListener('pointerdown', unlockOnce);
+        window.removeEventListener('keydown', unlockOnce);
+      };
+      window.addEventListener('pointerdown', unlockOnce, { passive: true });
+      window.addEventListener('keydown', unlockOnce, { passive: true });
+
+      /* ========================================================
+         RAF LOOP & WINDOW.GAME HANDLE
+         ======================================================== */
+      function syncGameHandle() {
+        const level = LEVELS[state.levelIndex] || LEVELS[0];
+        const missing = level.details
+          .filter(d => !state.matchedKeys.has(d.key))
+          .map(d => d.key);
+
+        if (window.game) {
+          window.game.state = {
+            screen: state.screen,
+            score: getTotalStars(),
+            lives: 3,
+            level: state.levelIndex + 1,
+            tries: state.tries,
+            levelComplete: state.levelCompleteOpen,
+            matchedDetails: Array.from(state.matchedKeys),
+            missingDetails: missing,
+            player: {
+              level: state.levelIndex + 1,
+              totalStars: getTotalStars()
+            }
+          };
+        }
+      }
+
+      let lastRaf = 0;
+      function rafLoop(ts) {
+        if (!state.paused) {
+          const dt = lastRaf ? Math.min(0.05, (ts - lastRaf) / 1000) : 0.016;
+          fx.step(dt);
+        }
+        lastRaf = ts;
+        window.requestAnimationFrame(rafLoop);
+      }
+
+      window.game = {
+        state: {
+          screen: 'title',
+          score: getTotalStars(),
+          lives: 3,
+          level: 1,
+          tries: 0,
+          levelComplete: false,
+          matchedDetails: [],
+          missingDetails: [],
+          player: { level: 1, totalStars: getTotalStars() }
+        },
+        sim(seconds = 0.016) {
+          const steps = Math.max(1, Math.ceil(seconds / 0.016));
+          const dt = seconds / steps;
+          for (let i = 0; i < steps; i++) {
+            fx.step(dt);
+          }
+          syncGameHandle();
+        },
+        pause() {
+          state.paused = true;
+        },
+        resume() {
+          state.paused = false;
+        },
+        submitPrompt(text) {
+          evaluatePrompt(text, true);
+        }
+      };
+
+      /* ========================================================
+         BOOT
+         ======================================================== */
+      elStartZakiSlot.innerHTML = renderZakiSVG('idle', 122, false);
+      updateAudioButtons();
+      updateSavedProgressPill();
+      showScreen('title');
+      window.requestAnimationFrame(rafLoop);
+    })();
+  </script>
+
+
+</body></html>
