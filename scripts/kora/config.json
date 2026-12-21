@@ -1,0 +1,176 @@
+{
+  "site": {
+    "base_url": "https://ahmedissamramadan.github.io/mohamed-world-clean",
+    "section_path": "/matches",
+    "brand": "كورة محمد",
+    "parent_brand": "عالم محمد",
+    "timezone": "Africa/Cairo",
+    "timezone_label": "بتوقيت القاهرة",
+    "locale": "ar-EG"
+  },
+  "api": {
+    "base": "https://openfootapi.com/v1",
+    "demo_key": "of_demo_openfootapi_docs",
+    "limit": 50,
+    "window_days_back": 1,
+    "window_days_ahead": 10
+  },
+  "competitions": [
+    {
+      "id": "comp_egyptian_prem_egy",
+      "slug": "egyptian-premier-league",
+      "name_ar": "الدوري المصري",
+      "name_en": "Egyptian Premier League",
+      "country_ar": "مصر",
+      "order": 1,
+      "standings": true,
+      "channel": {
+        "name": "أون تايم سبورتس",
+        "note": "ON Sport 1 و2 وPlus وMax",
+        "source": "https://www.vetogate.com/5716265",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_premier_league_eng",
+      "slug": "premier-league",
+      "name_ar": "الدوري الإنجليزي",
+      "name_en": "Premier League",
+      "country_ar": "إنجلترا",
+      "order": 2,
+      "standings": true,
+      "channel": {
+        "name": "beIN SPORTS",
+        "note": "حصري في الشرق الأوسط وشمال أفريقيا، وكمان على TOD",
+        "source": "https://www.beinsports.com/en-mena/football/premier-league/articles-video/bein-media-group-extends-exclusive-broadcast-rights-of-the-premier-league-across-mena-until-2028-2025-06-17",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_laliga_es",
+      "slug": "la-liga",
+      "name_ar": "الدوري الإسباني",
+      "name_en": "LaLiga",
+      "country_ar": "إسبانيا",
+      "order": 3,
+      "standings": true,
+      "channel": {
+        "name": "beIN SPORTS",
+        "note": "حصري في الشرق الأوسط وشمال أفريقيا، وكمان على TOD",
+        "source": "https://www.beinsports.com/en-mena/football/articles-video/european-football-returns-to-bein-sports-for-the-2026-27-season-2026-08-11",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_uefa_champions_league",
+      "slug": "champions-league",
+      "name_ar": "دوري أبطال أوروبا",
+      "name_en": "UEFA Champions League",
+      "country_ar": "أوروبا",
+      "order": 4,
+      "standings": false,
+      "channel": {
+        "name": "beIN SPORTS",
+        "note": "حصري في مصر والشرق الأوسط، وكمان على TOD",
+        "source": "https://www.beinmediagroup.com/article/bein-media-group-extends-rights-deal-in-mena-and-asia-to-broadcast-uefa-club-competitions-until-2027/",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_serie_a_it",
+      "slug": "serie-a",
+      "name_ar": "الدوري الإيطالي",
+      "name_en": "Serie A",
+      "country_ar": "إيطاليا",
+      "order": 5,
+      "standings": true,
+      "channel": {
+        "name": "STARZPLAY",
+        "note": "باقة STARZPLAY MAX في مصر والشرق الأوسط",
+        "source": "https://blog.starzplay.com/en/serie-a-kicks-off-live-and-exclusively-on-starzplay-on-22-august/",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_bundesliga_de",
+      "slug": "bundesliga",
+      "name_ar": "الدوري الألماني",
+      "name_en": "Bundesliga",
+      "country_ar": "ألمانيا",
+      "order": 6,
+      "standings": true,
+      "channel": {
+        "name": "MBC ACTION",
+        "note": "مفتوح، وباقي الماتشات على شاهد",
+        "source": "https://www.bundesliga-group.com/news/bundesliga-international-lands-historic-three-year-deal-with-mbc-group-for-the-mena-region/",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_ligue_1_fr",
+      "slug": "ligue-1",
+      "name_ar": "الدوري الفرنسي",
+      "name_en": "Ligue 1",
+      "country_ar": "فرنسا",
+      "order": 7,
+      "standings": true,
+      "channel": {
+        "name": "beIN SPORTS",
+        "note": "حصري في الشرق الأوسط وشمال أفريقيا",
+        "source": "https://www.beinsports.com/en-mena/football/articles-video/european-football-returns-to-bein-sports-for-the-2026-27-season-2026-08-11",
+        "verified_on": "2026-12-21"
+      }
+    },
+    {
+      "id": "comp_saudi_pro_league_sau",
+      "slug": "saudi-pro-league",
+      "name_ar": "دوري روشن السعودي",
+      "name_en": "Saudi Pro League",
+      "country_ar": "السعودية",
+      "order": 8,
+      "standings": true,
+      "channel": null
+    },
+    {
+      "id": "comp_fifa_world_cup",
+      "slug": "world-cup",
+      "name_ar": "كأس العالم",
+      "name_en": "FIFA World Cup",
+      "country_ar": "العالم",
+      "order": 9,
+      "standings": false,
+      "channel": null,
+      "note_ar": "نسخة 2026 خلصت في يوليو. الصفحة بتتحدث لوحدها أول ما تظهر ماتشات النسخة الجديدة في مصدر البيانات."
+    }
+  ],
+  "big_teams": [
+    "Al Ahly SC",
+    "Zamalek SC",
+    "Pyramids FC",
+    "Al Masry SC",
+    "Real Madrid",
+    "Barcelona",
+    "Atlético Madrid",
+    "Athletic Club",
+    "Manchester United",
+    "Manchester City",
+    "Liverpool",
+    "Arsenal",
+    "Chelsea",
+    "Tottenham Hotspur",
+    "Newcastle United",
+    "Bayern München",
+    "Borussia Dortmund",
+    "Bayer Leverkusen",
+    "Inter",
+    "Milan",
+    "Juventus",
+    "Napoli",
+    "Paris Saint-Germain",
+    "Marseille",
+    "Al Hilal",
+    "Al Nassr FC",
+    "Al Ittihad"
+  ],
+  "featured_cap": 48
+}
