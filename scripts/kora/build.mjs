@@ -97,31 +97,58 @@ async function loadMatches() {
     return { matches: out, problems };
   }
 
+  // المفتاح التجريبي محدود بـ 30 طلب في الدقيقة، فالطلب بيتمشي بفاصل ثابت
+  // وبعد أول لفة بنعيد المحاولة لكل اللي فشل. كده مفيش بطولة بتنزل فاضية بالغلط.
+  const MIN_INTERVAL_MS = Number(process.env.KORA_MIN_INTERVAL_MS || 2100);
+  let nextSlot = 0;
+  async function pace() {
+    const now = Date.now();
+    const wait = Math.max(0, nextSlot - now);
+    nextSlot = Math.max(now, nextSlot) + MIN_INTERVAL_MS;
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  }
+
   const jobs = [];
   for (const comp of config.competitions) {
     for (const date of dates) jobs.push({ comp, date });
   }
+
   const results = [];
-  const CONCURRENCY = 3;
-  let cursor = 0;
-  async function worker() {
-    while (cursor < jobs.length) {
-      const job = jobs[cursor++];
-      const url = `${config.api.base}/matches?competition=${encodeURIComponent(job.comp.id)}&date=${job.date}&limit=${config.api.limit}`;
-      try {
-        const j = await fetchJson(url);
-        const data = j.data || [];
-        const total = j.meta?.total_count ?? data.length;
-        if (total > data.length) {
-          problems.push(`${job.comp.id} ${job.date}: ${data.length}/${total} (مقطوع)`);
-        }
-        results.push(...data);
-      } catch (e) {
-        problems.push(`${job.comp.id} ${job.date}: ${e.message}`);
-      }
+  const failed = [];
+  const runJob = async (job) => {
+    const url = `${config.api.base}/matches?competition=${encodeURIComponent(job.comp.id)}&date=${job.date}&limit=${config.api.limit}`;
+    await pace();
+    const j = await fetchJson(url);
+    const data = j.data || [];
+    const total = j.meta?.total_count ?? data.length;
+    if (total > data.length) {
+      problems.push(`${job.comp.id} ${job.date}: ${data.length}/${total} (مقطوع)`);
+    }
+    results.push(...data);
+  };
+
+  for (const job of jobs) {
+    try {
+      await runJob(job);
+    } catch (e) {
+      failed.push(job);
     }
   }
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+  // دورة تانية لللي فشل، بفاصل أطول شوية
+  const stillFailing = [];
+  for (const job of failed) {
+    try {
+      await new Promise((r) => setTimeout(r, 4000));
+      await runJob(job);
+    } catch (e) {
+      stillFailing.push(`${job.comp.id} ${job.date}: ${e.message}`);
+    }
+  }
+  problems.push(...stillFailing);
+  if (failed.length) {
+    console.error(`retry pass: ${failed.length} failed, ${stillFailing.length} still failing`);
+  }
   return { matches: results, problems };
 }
 
