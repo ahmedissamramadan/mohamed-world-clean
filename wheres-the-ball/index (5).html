@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>فين الكورة؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#07070a;--green:#2fbf71;--gold:#e9c25c;--paper:#f7f3ea;--muted:#9b9691}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60% 40% at 50% -6%, rgba(47,191,113,.22), transparent 70%),
+      radial-gradient(45% 30% at 8% 4%, rgba(233,194,92,.14), transparent 70%),
+      radial-gradient(45% 30% at 92% 4%, rgba(233,194,92,.14), transparent 70%),
+      linear-gradient(180deg,#0a0a11,#05050a 74%);
+  }
+  .app{
+    position:relative;height:100%;display:flex;flex-direction:column;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap:8px;max-width:560px;margin:0 auto;
+  }
+  .hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.05);border:1px solid rgba(233,194,92,.22);
+    border-radius:14px;padding:6px 8px;text-align:center;line-height:1.2;
+  }
+  .chip .lbl{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+  .chip b{font-size:19.5px;font-weight:900;color:var(--gold)}
+
+  .stage{
+    position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.5);
+  }
+  .table{
+    position:absolute;left:0;right:0;bottom:0;height:34%;
+    background:linear-gradient(180deg,#123c26,#08170f);
+    border-top:1px solid rgba(255,255,255,.14);
+  }
+  .cup{
+    position:absolute;bottom:26%;width:84px;height:110px;cursor:pointer;
+    transition:left .28s cubic-bezier(.4,.05,.2,1), transform .18s ease;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .cup .body{
+    width:100%;height:100%;border-radius:14px 14px 10px 10px;
+    background:
+      repeating-linear-gradient(180deg,rgba(255,255,255,.08) 0 6px,transparent 6px 14px),
+      linear-gradient(180deg,#2fbf71,#12512f);
+    box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18);
+    display:grid;place-items:center;font-size:26px;font-weight:900;color:rgba(255,255,255,.85);
+  }
+  .cup.up .body{
+    transform:translateY(-26px) rotate(-4deg);
+    background:
+      repeating-linear-gradient(180deg,rgba(255,255,255,.08) 0 6px,transparent 6px 14px),
+      linear-gradient(180deg,#ffdf8a,#c99a2e);
+  }
+  .cup.pick .body{box-shadow:0 0 0 3px var(--gold), 0 0 26px rgba(233,194,92,.6)}
+  .cup.bad .body{box-shadow:0 0 0 3px #ff4d6d, 0 0 24px rgba(255,77,109,.55)}
+  .ball{
+    position:absolute;bottom:26%;width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#fff,#d8d2c7 60%,#a9a29a);
+    box-shadow:0 6px 16px rgba(0,0,0,.45);
+    transition:left .28s cubic-bezier(.4,.05,.2,1), opacity .2s ease;
+    opacity:0;
+  }
+  .ball.show{opacity:1}
+  .status{
+    min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:14px;font-weight:800;color:#d9d3cd;padding:0 6px;
+  }
+  .status.good{color:var(--green)}
+  .status.warn{color:#ff9db0}
+  .status.gold{color:var(--gold)}
+
+  .overlay{
+    position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(5,5,9,.84);backdrop-filter:blur(6px);
+  }
+  .overlay.hidden{display:none}
+  .card{
+    width:100%;max-width:420px;border-radius:24px;padding:22px 20px;text-align:center;
+    background:linear-gradient(180deg,#12121b,#0a0a11);
+    border:1px solid rgba(233,194,92,.3);box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .card .kicker{
+    display:inline-block;font-size:11.5px;font-weight:700;color:#f6e2a6;
+    border:1px solid rgba(233,194,92,.35);border-radius:999px;padding:3px 12px;
+    background:rgba(233,194,92,.08);margin-bottom:10px;
+  }
+  .card h1{
+    margin:0 0 6px;font-size:30px;font-weight:900;line-height:1.2;
+    background:linear-gradient(180deg,#fff,#f6e2a6 60%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card h2{margin:0 0 6px;font-size:25px;font-weight:900;color:var(--gold)}
+  .card p{margin:0 0 10px;font-size:14px;color:#cfc8c2;line-height:1.75}
+  .card .how{
+    text-align:right;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:10px 12px;margin:12px 0 16px;
+  }
+  .card .how div{font-size:13px;color:#ded7d1;display:flex;gap:7px;margin:3px 0}
+  .card .how span{color:var(--green);font-weight:900}
+  .btn{
+    width:100%;border:0;border-radius:16px;padding:15px 18px;cursor:pointer;
+    font-family:inherit;font-size:17px;font-weight:900;color:#08150e;
+    background:linear-gradient(180deg,#5fe0a1,#2fbf71);
+    box-shadow:0 12px 26px rgba(47,191,113,.28);
+  }
+  .btn:active{transform:scale(.98)}
+  .score-row{display:flex;gap:8px;margin:14px 0 6px}
+  .score-box{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;padding:8px 6px;
+  }
+  .score-box .k{font-size:11px;color:var(--muted);font-weight:700}
+  .score-box .v{font-size:22px;font-weight:900;color:var(--gold)}
+  .rating{font-size:15px;font-weight:900;color:#fff;margin:10px 0 2px}
+  .rating-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="chip"><span class="lbl">الجولة</span><b id="round">١/٥</b></div>
+    <div class="chip"><span class="lbl">صح</span><b id="score">٠</b></div>
+    <div class="chip"><span class="lbl">السرعة</span><b id="speed">١</b></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="table"></div>
+    <div class="ball" id="ball"></div>
+  </main>
+
+  <div class="status" id="status">دوس «يلا» وخلّي عينك على الكورة</div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <span class="kicker">تركيز · متابعة · كورة</span>
+    <h1>فين الكورة؟</h1>
+    <p>الكورة بتتخبى تحت واحد من الأكواب، والأكواب بتتبادل مكانها بسرعة. تابع بعينك ودوس على الكوب اللي فيه الكورة.</p>
+    <div class="how">
+      <div><span>١</span> شوف الكوب اللي بيتغطى على الكورة.</div>
+      <div><span>٢</span> الأكواب هتتحرك وتتبادل مكانها.</div>
+      <div><span>٣</span> دوس على الكوب اللي شايف إن الكورة جواه.</div>
+      <div><span>٤</span> ٥ جولات، وكل جولة أسرع من اللي قبلها.</div>
+    </div>
+    <button class="btn" id="startBtn">يلا نلعب</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <span class="kicker">نهاية الجولات</span>
+    <h2 id="endTitle">خلصت!</h2>
+    <div class="score-row">
+      <div class="score-box"><div class="k">صح</div><div class="v" id="endScore">٠</div></div>
+      <div class="score-box"><div class="k">من</div><div class="v" id="endTotal">٥</div></div>
+    </div>
+    <div class="rating" id="endRating">عين صايبة</div>
+    <div class="rating-sub" id="endSub">جرّب تاني وخلي عينك أسرع</div>
+    <button class="btn" id="againBtn">تاني</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var TOTAL_ROUNDS = 5;
+  var stage = document.getElementById('stage');
+  var ballEl = document.getElementById('ball');
+  var statusEl = document.getElementById('status');
+  var roundEl = document.getElementById('round');
+  var scoreEl = document.getElementById('score');
+  var speedEl = document.getElementById('speed');
+  var startScreen = document.getElementById('startScreen');
+  var endScreen = document.getElementById('endScreen');
+
+  var cups = [];          /* {el, slot} */
+  var cupCount = 3;
+  var ballSlot = 0;
+  var round = 1;
+  var score = 0;
+  var busy = false;
+  var audioCtx = null;
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function initAudio(){
+    if (audioCtx) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+    } catch(e){ audioCtx = null; }
+  }
+  function blip(freq, dur, vol, type){
+    if (!audioCtx) return;
+    try {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      var t = audioCtx.currentTime;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch(e){}
+  }
+
+  function stageW(){ return stage.clientWidth; }
+  function stageH(){ return stage.clientHeight; }
+  function cupW(){ return Math.min(96, Math.max(64, Math.floor(stageW() / (cupCount + 1.6)))); }
+  function gap(){ return Math.max(6, Math.floor((stageW() - cupCount * cupW()) / (cupCount + 1))); }
+  function slotX(slot){
+    var w = cupW(), g = gap();
+    var totalW = cupCount * w + (cupCount - 1) * g;
+    var startX = (stageW() - totalW) / 2;
+    return startX + slot * (w + g);
+  }
+
+  function buildCups(){
+    cups.forEach(function(c){ if (c.el.parentNode) c.el.parentNode.removeChild(c.el); });
+    cups = [];
+    for (var i = 0; i < cupCount; i++){
+      var el = document.createElement('div');
+      el.className = 'cup';
+      el.style.width = cupW() + 'px';
+      el.style.height = Math.min(120, Math.round(stageH() * 0.34)) + 'px';
+      el.innerHTML = '<div class="body">' + ar(i + 1) + '</div>';
+      el.addEventListener('pointerdown', (function(idx){
+        return function(ev){ ev.preventDefault(); pick(idx); };
+      })(i));
+      stage.appendChild(el);
+      cups.push({ el: el, slot: i });
+    }
+    layout();
+  }
+
+  function layout(){
+    cups.forEach(function(c){
+      c.el.style.width = cupW() + 'px';
+      c.el.style.left = slotX(c.slot) + 'px';
+    });
+    ballEl.style.width = '30px';
+    var bs = (cups[ballSlot] ? cups[ballSlot].slot : ballSlot);
+    ballEl.style.left = (slotX(bs) + cupW() / 2 - 15) + 'px';
+  }
+
+  function setBallVisible(v){ ballEl.classList.toggle('show', !!v); }
+
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function swap(a, b){
+    var sa = cups[a].slot, sb = cups[b].slot;
+    cups[a].slot = sb;
+    cups[b].slot = sa;
+    layout();
+  }
+
+  async function playRound(){
+    busy = true;
+    setBallVisible(false);
+    cups.forEach(function(c){ c.el.classList.remove('pick', 'bad', 'up'); });
+    cupCount = round >= 4 ? 4 : 3;
+    buildCups();
+    ballSlot = Math.floor(Math.random() * cupCount);
+    cups[ballSlot].slot = ballSlot;
+    /* خبّي الكورة تحت الكوب */
+    layout();
+    await wait(200);
+    setBallVisible(true);
+    statusEl.className = 'status gold';
+    statusEl.textContent = 'الكورة تحت الكوب رقم ' + ar(ballSlot + 1);
+    await wait(700);
+    setBallVisible(false);
+    cups[ballSlot].el.classList.add('up');
+    await wait(260);
+    cups[ballSlot].el.classList.remove('up');
+    statusEl.className = 'status';
+    statusEl.textContent = 'تابع الأكواب…';
+    blip(300, 0.08, 0.1);
+
+    var swaps = 3 + round;
+    var speed = Math.max(240, 520 - round * 45);
+    speedEl.textContent = ar(Math.min(9, 1 + Math.floor((520 - speed) / 45)));
+    for (var i = 0; i < swaps; i++){
+      var a = Math.floor(Math.random() * cupCount);
+      var b = Math.floor(Math.random() * cupCount);
+      while (b === a) b = Math.floor(Math.random() * cupCount);
+      swap(a, b);
+      blip(520, 0.04, 0.05, 'square');
+      await wait(speed);
+    }
+    statusEl.className = 'status';
+    statusEl.textContent = 'دوس على الكوب اللي فيه الكورة';
+    busy = false;
+  }
+
+  function pick(idx){
+    if (busy) return;
+    busy = true;
+    var correct = (idx === ballSlot);
+    cups[idx].el.classList.add(correct ? 'pick' : 'bad');
+    if (!correct){
+      cups[ballSlot].el.classList.add('pick');
+    }
+    cups[ballSlot].el.classList.add('up');
+    setBallVisible(true);
+    layout();
+    if (correct){
+      score++;
+      scoreEl.textContent = ar(score);
+      statusEl.className = 'status good';
+      statusEl.textContent = 'صح! الكورة هنا';
+      blip(680, 0.14, 0.14);
+    } else {
+      statusEl.className = 'status warn';
+      statusEl.textContent = 'لأ، الكورة كانت تحت الكوب ' + ar(ballSlot + 1);
+      blip(180, 0.2, 0.14, 'sawtooth');
+    }
+    setTimeout(function(){
+      if (round >= TOTAL_ROUNDS){ endGame(); return; }
+      round++;
+      roundEl.textContent = ar(round) + '/٥';
+      playRound();
+    }, 1300);
+  }
+
+  function endGame(){
+    busy = true;
+    var rating, sub;
+    if (score === 5){ rating = 'عين صايبة'; sub = 'خمسة من خمسة، مفيش كورة بتغيب عنك'; }
+    else if (score === 4){ rating = 'عين سريعة'; sub = 'قريب جدًا من العلامة الكاملة'; }
+    else if (score === 3){ rating = 'متابع شاطر'; sub = 'نص الجولات وزيادة، كمّل تمرين'; }
+    else if (score === 2){ rating = 'لسه بيتعلم'; sub = 'خلي عينك على الكوب اللي اتحرك الأول'; }
+    else { rating = 'محتاج تمرين'; sub = 'بص على الوسط وخليك متابع الحركة'; }
+    document.getElementById('endScore').textContent = ar(score);
+    document.getElementById('endTotal').textContent = ar(TOTAL_ROUNDS);
+    document.getElementById('endRating').textContent = rating;
+    document.getElementById('endSub').textContent = sub;
+    endScreen.classList.remove('hidden');
+  }
+
+  function startGame(){
+    initAudio();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    round = 1;
+    score = 0;
+    roundEl.textContent = '١/٥';
+    scoreEl.textContent = '٠';
+    cupCount = 3;
+    buildCups();
+    playRound();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', function(){ if (cups.length) layout(); });
+
+  window.__shell = {
+    ballSlot: function(){ return ballSlot; },
+    cups: function(){ return cups.map(function(c){ return c.slot; }); },
+    round: function(){ return round; },
+    score: function(){ return score; },
+    busy: function(){ return busy; },
+    pick: pick,
+    start: startGame
+  };
+})();
+</script>
+<script id="rtl-num-fix">
+(function(){
+  var RE=/([\u0660-\u0669\u06F0-\u06F9]+)\s*([\/\-:])\s*([\u0660-\u0669\u06F0-\u06F9]+)/g;
+  function fixText(t){ return t.replace(RE, '$1$2$3'); }
+  function walk(n){
+    if(n.nodeType===3){ var v=n.nodeValue, nv=fixText(v); if(nv!==v) n.nodeValue=nv; return; }
+    if(n.nodeType!==1) return;
+    var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  }
+  function start(){
+    if(!document.body) return;
+    walk(document.body);
+    var obs=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var m=ms[i];
+        if(m.type==='characterData'){ var v=m.target.nodeValue, nv=fixText(v); if(nv!==v) m.target.nodeValue=nv; }
+        else { for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]); }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+</body>
+</html>
