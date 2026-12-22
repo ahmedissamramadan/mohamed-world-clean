@@ -10,7 +10,14 @@
 <meta property="og:title" content="عالم محمد · ٤٤ لعبة كورة بالعربي">
 <meta property="og:description" content="٤٤ لعبة كورة بالعربي، من تعليق الماتش لسوق الانتقالات. بتفتح في المتصفح على طول، من غير تحميل ومن غير حساب.">
 <meta property="og:url" content="https://ahmedissamramadan.github.io/mohamed-world-clean/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://ahmedissamramadan.github.io/mohamed-world-clean/assets/og-mohamed.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="محمد في قميص أحمر">
+<meta name="twitter:image" content="https://ahmedissamramadan.github.io/mohamed-world-clean/assets/og-mohamed.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <style>
 :root{
   --ink:#07070a; --ink2:#0e0e14; --card:#12121a; --line:rgba(255,255,255,.09);
@@ -36,7 +43,7 @@ p{margin:0}
   border-bottom:1px solid rgba(233,194,92,.18);
 }
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
-.crest{width:34px;height:34px;display:block;flex:0 0 auto}
+.brand-face{width:34px;height:34px;border-radius:50%;display:block;flex:0 0 auto;background:#14141c;border:1px solid rgba(233,194,92,.45);box-shadow:0 0 0 2px rgba(200,16,46,.22)}
 .top-cta{
   font-size:14px;font-weight:800;color:#16090c;background:linear-gradient(135deg,var(--gold-soft),var(--gold));
   padding:7px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(233,194,92,.22);
@@ -52,21 +59,18 @@ p{margin:0}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.013) 0 26px,transparent 26px 52px);}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:620px;margin:0 auto}
-.hero-char{width:168px;height:168px;margin:0 auto;border-radius:50%;overflow:hidden;display:grid;
-  place-items:center;background:radial-gradient(circle at 50% 35%,#1b1b25,#0a0a10);
-  border:2px solid rgba(233,194,92,.6);box-shadow:0 0 0 7px rgba(200,16,46,.16),0 16px 34px rgba(0,0,0,.55)}
-.hero-char svg{width:100%;height:auto;display:block}
-@media (min-width:700px){.hero-char{width:190px;height:190px}}
-.mw-char .pose-layer{display:none}
-.mw-char .pose-idle-only{display:inline}
-.mw-char .eye-lid{transform-box:fill-box;transform-origin:top center;transform:scaleY(0)}
-.mw-char .char-body-group{transform-origin:120px 210px;animation:mwbob 2.6s ease-in-out infinite}
-@keyframes mwbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){.mw-char .char-body-group{animation:none}}
-.crest-big{width:96px;height:96px;display:grid;place-items:center;border-radius:50%;
-  background:radial-gradient(circle at 50% 35%,#1b1b25,#0a0a10);border:2px solid rgba(233,194,92,.55);
-  box-shadow:0 0 0 7px rgba(200,16,46,.16),0 16px 34px rgba(0,0,0,.55);}
-.crest-big .crest{width:62px;height:62px}
+/* hero art */
+.hero-art{position:relative;width:min(80vw,300px);aspect-ratio:2/3;margin:0 auto 2px;overflow:hidden;
+  border-radius:150px 150px 24px 24px;background:#101017;
+  border:1px solid rgba(233,194,92,.32);
+  box-shadow:0 0 0 6px rgba(200,16,46,.14),0 26px 50px rgba(0,0,0,.6)}
+.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.hero-art::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 56%,rgba(7,7,10,.5) 80%,rgba(7,7,10,.92))}
+@media (min-width:760px){
+  .hero-art{width:352px;aspect-ratio:3/4}
+  .hero-art img{object-position:50% 32%}
+}
 .kicker{font-size:12.5px;font-weight:700;color:var(--gold-soft);border:1px solid rgba(233,194,92,.34);
   border-radius:999px;padding:4px 12px;background:rgba(233,194,92,.08)}
 h1{font-size:clamp(34px,10vw,52px);letter-spacing:-.5px;
@@ -97,7 +101,8 @@ main{padding:22px 14px 6px;max-width:1080px;margin:0 auto}
 
 /* start here */
 .start{margin-bottom:26px}
-.start h2{font-size:19px;margin:0 0 4px}
+.start h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+.start h2 .face{width:44px;height:44px;border:1px solid rgba(233,194,92,.35)}
 .start .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
 .start-grid{display:grid;gap:12px}
 @media (min-width:700px){.start-grid{grid-template-columns:repeat(2,1fr)}}
@@ -111,10 +116,14 @@ main{padding:22px 14px 6px;max-width:1080px;margin:0 auto}
 
 /* group */
 .grp{margin-bottom:26px}
-.grp-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:0 2px 12px}
+.grp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.prop{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#f8f2e7,#e5dac6);border:1px solid rgba(233,194,92,.5);
+  box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.75)}
+.prop img{width:36px;height:36px;display:block;object-fit:contain}
+@media (max-width:560px){.prop{width:40px;height:40px;border-radius:12px}.prop img{width:31px;height:31px}}
+.face{border-radius:50%;display:block;background:#14141c;flex:0 0 auto}
 .grp-head h3{font-size:18px}
-.grp-head h3::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
-  background:var(--red);margin-inline-end:8px;transform:translateY(-2px)}
 .grp-head p{font-size:12.5px;color:var(--muted);flex:1 1 100%;margin-top:-2px}
 .grp-head .n{font-size:12px;font-weight:700;color:var(--gold);border:1px solid rgba(233,194,92,.3);
   border-radius:999px;padding:1px 9px}
@@ -155,12 +164,14 @@ main{padding:22px 14px 6px;max-width:1080px;margin:0 auto}
 
 .share{margin:8px 0 26px;padding:18px 16px;border-radius:18px;text-align:center;
   background:linear-gradient(180deg,#101018,#0a0a10);border:1px solid rgba(233,194,92,.2)}
+.share .face{width:74px;height:74px;margin:0 auto 9px;border:1px solid rgba(233,194,92,.4);
+  box-shadow:0 0 0 5px rgba(200,16,46,.12)}
 .share h2{font-size:17px;margin-bottom:5px}
 .share p{font-size:13px;color:#c8c1bb;max-width:38ch;margin:0 auto}
 
 footer{padding:22px 16px 34px;text-align:center;border-top:1px solid rgba(255,255,255,.08);
   background:linear-gradient(180deg,#08080c,#05050a)}
-footer .crest{width:40px;height:40px;margin:0 auto 9px}
+footer .face{width:58px;height:58px;margin:0 auto 10px;border:1px solid rgba(233,194,92,.35)}
 footer p{font-size:12.5px;color:#8f8a86}
 footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -174,236 +185,18 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 <body id="top">
 
 <header class="top">
-  <a class="brand" href="#top"><svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l30 10v26c0 20-13 33-30 40C33 77 20 64 20 44V18z" fill="#12121a" stroke="#d6b256" stroke-width="5"/><circle cx="50" cy="47" r="14" fill="#f7f4ef"/><path d="M50 36.6l6.7 4.9-2.5 7.9h-8.4L43.3 41.5z" fill="#141014"/></svg><span>عالم محمد</span></a>
+  <a class="brand" href="#top"><img class="brand-face" src="assets/face-smile.webp" width="34" height="34" alt="" decoding="async"><span>عالم محمد</span></a>
   <a class="top-cta" href="#games">العب</a>
 </header>
 
 <section class="hero">
   <div class="hero-in">
-    <div class="hero-char"><svg id="mwchar" class="mohamed-svg pose-idle mw-char" viewBox="26 2 188 188" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="\u0645\u062D\u0645\u062F \u0627\u0644\u0645\u0639\u0644\u0651\u0642">
-    <defs>
-      <linearGradient id="mwchar_kitRed" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f04452"/>
-        <stop offset="100%" stop-color="#b91c2a"/>
-      </linearGradient>
-      <linearGradient id="mwchar_skinGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#e3a87b"/>
-        <stop offset="100%" stop-color="#c98758"/>
-      </linearGradient>
-      <linearGradient id="mwchar_micHead" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#eef4ff"/>
-        <stop offset="55%" stop-color="#9aa9c4"/>
-        <stop offset="100%" stop-color="#4e5d78"/>
-      </linearGradient>
-      <linearGradient id="mwchar_hpGold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ffe180"/>
-        <stop offset="100%" stop-color="#d49a1a"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Subtle broadcast ring light glow behind character -->
-    <circle cx="120" cy="108" r="78" fill="rgba(245,197,66,0.09)" />
-
-    <!-- Comic hype burst behind head on correct pose -->
-    <g class="pose-layer pose-correct-only">
-      <polygon points="120,10 132,36 160,20 152,48 184,42 164,66 196,74 166,88 184,114 154,108 156,136 132,118 120,144 108,118 84,136 86,108 56,114 74,88 44,74 76,66 56,42 88,48 80,20 108,36"
-               fill="#f5c542" stroke="#070a14" stroke-width="3.2" stroke-linejoin="round" opacity="0.92"/>
-      <polygon points="120,26 129,48 150,36 144,58 168,54 153,72 176,80 153,90 166,108 144,104 145,124 128,111 120,130 112,111 95,124 96,104 74,108 87,90 64,80 87,72 72,54 96,58 90,36 111,48"
-               fill="#fff3b0" opacity="0.85"/>
-    </g>
-
-    <g class="char-body-group">
-      <!-- TORSO: Plain Black & Red Football Kit (NO crest, NO badge, NO sponsor logo) -->
-      <g stroke="#070a14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Base shoulders & jersey shape -->
-        <path d="M52 242 L60 176 C63 158 78 148 98 144 L142 144 C162 148 177 158 180 176 L188 242 Z"
-              fill="url(#mwchar_kitRed)"/>
-
-        <!-- Clean black vertical kit panels (strictly plain geometric kit pattern) -->
-        <path d="M60 176 C63 158 76 149 92 145 L88 242 L52 242 Z" fill="#181c28"/>
-        <path d="M180 176 C177 158 164 149 148 145 L152 242 L188 242 Z" fill="#181c28"/>
-        <!-- Center subtle black stripe -->
-        <rect x="112" y="152" width="16" height="90" fill="#181c28" stroke="#070a14" stroke-width="3"/>
-
-        <!-- Cel-shade shoulder highlight -->
-        <path d="M66 172 C70 160 80 154 90 151" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4"/>
-        <path d="M174 172 C170 160 160 154 150 151" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4"/>
-
-        <!-- V-neck collar -->
-        <path d="M98 144 L120 166 L142 144" fill="#181c28" stroke="#070a14" stroke-width="4"/>
-        <path d="M104 145 L120 161 L136 145" fill="none" stroke="#f04452" stroke-width="3"/>
-      </g>
-
-      <!-- NECK -->
-      <path d="M105 124 L105 150 C112 158 128 158 135 150 L135 124 Z"
-            fill="#c68557" stroke="#070a14" stroke-width="4" stroke-linejoin="round"/>
-      <!-- Neck cel-shadow -->
-      <path d="M107 128 C115 138 127 138 133 128 L133 139 C125 144 115 144 107 139 Z"
-            fill="#a4653d" opacity="0.65"/>
-
-      <!-- HEADPHONES AROUND NECK -->
-      <g stroke="#070a14" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Neckband behind/around collar -->
-        <path d="M84 156 C86 174 104 180 120 180 C136 180 154 174 156 156"
-              fill="none" stroke="#1e2433" stroke-width="8"/>
-        <path d="M84 156 C86 174 104 180 120 180 C136 180 154 174 156 156"
-              fill="none" stroke="#070a14" stroke-width="3"/>
-        <!-- Left earcup -->
-        <rect x="74" y="144" width="21" height="31" rx="9" fill="#1c2230" transform="rotate(-14 84 159)"/>
-        <rect x="79" y="149" width="11" height="21" rx="5" fill="url(#mwchar_hpGold)" stroke-width="2.5" transform="rotate(-14 84 159)"/>
-        <!-- Right earcup -->
-        <rect x="145" y="144" width="21" height="31" rx="9" fill="#1c2230" transform="rotate(14 155 159)"/>
-        <rect x="150" y="149" width="11" height="21" rx="5" fill="url(#mwchar_hpGold)" stroke-width="2.5" transform="rotate(14 155 159)"/>
-      </g>
-
-      <!-- HEAD & EARS -->
-      <g stroke="#070a14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Ears -->
-        <ellipse cx="77" cy="96" rx="9" ry="13" fill="#d69567"/>
-        <ellipse cx="163" cy="96" rx="9" ry="13" fill="#d69567"/>
-        <path d="M76 92 C74 96 75 100 78 101" fill="none" stroke="#9e6039" stroke-width="2.4"/>
-        <path d="M164 92 C166 96 165 100 162 101" fill="none" stroke="#9e6039" stroke-width="2.4"/>
-
-        <!-- Head shape -->
-        <path d="M81 84 C81 52 100 40 120 40 C140 40 159 52 159 84 C159 116 144 136 120 136 C96 136 81 116 81 84 Z"
-              fill="url(#mwchar_skinGrad)"/>
-        <!-- Cel-shade cheek highlight -->
-        <ellipse cx="101" cy="100" rx="8" ry="5" fill="rgba(255,220,190,0.32)" stroke="none"/>
-        <ellipse cx="139" cy="100" rx="8" ry="5" fill="rgba(255,220,190,0.32)" stroke="none"/>
-
-        <!-- Short neat black beard & mustache -->
-        <path d="M83 96 C84 119 100 137 120 137 C140 137 156 119 157 96 C153 105 147 112 138 115 C132 117 128 114 120 114 C112 114 108 117 102 115 C93 112 87 105 83 96 Z"
-              fill="#141824"/>
-        <!-- Chin skin cutout under lower lip -->
-        <path d="M107 118 C113 113 127 113 133 118 C131 125 126 128 120 128 C114 128 109 125 107 118 Z"
-              fill="#cf8d5e" stroke="none"/>
-
-        <!-- Thick styled black hair -->
-        <path d="M77 88 C74 62 84 40 103 33 C112 28 128 26 142 32 C158 39 166 56 163 88 C159 73 151 64 140 61 C128 58 114 61 101 64 C90 67 82 74 77 88 Z"
-              fill="#121622"/>
-        <!-- Hair quiff wave & cel highlight -->
-        <path d="M98 44 C112 36 130 36 143 43" fill="none" stroke="#313b54" stroke-width="4" stroke-linecap="round"/>
-      </g>
-
-      <!-- NOSE -->
-      <path d="M120 88 L116 102 C119 104 123 104 126 102"
-            fill="none" stroke="#070a14" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-
-      <!-- FACE EXPRESSIONS BY POSE -->
-      <!-- 1. IDLE / ALERT EXPRESSION -->
-      <g class="pose-layer pose-idle-only">
-        <!-- Brows -->
-        <path d="M94 76 Q104 71 113 76" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M127 76 Q136 71 146 76" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <!-- Eyes -->
-        <ellipse cx="104" cy="87" rx="7" ry="8" fill="#ffffff" stroke="#070a14" stroke-width="3"/>
-        <circle cx="105" cy="87" r="3.6" fill="#070a14"/>
-        <circle cx="106.5" cy="85" r="1.4" fill="#ffffff"/>
-        <ellipse cx="136" cy="87" rx="7" ry="8" fill="#ffffff" stroke="#070a14" stroke-width="3"/>
-        <circle cx="135" cy="87" r="3.6" fill="#070a14"/>
-        <circle cx="136.5" cy="85" r="1.4" fill="#ffffff"/>
-        <!-- Blinking lids -->
-        <rect class="eye-lid" x="95" y="78" width="18" height="18" rx="4" fill="#d69567"/>
-        <rect class="eye-lid" x="127" y="78" width="18" height="18" rx="4" fill="#d69567"/>
-        <!-- Confident smile -->
-        <path d="M108 113 Q120 123 132 113" fill="#ffffff" stroke="#070a14" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-
-      <!-- 2. CORRECT PICK EXPRESSION (Shouting joyfully!) -->
-      <g class="pose-layer pose-correct-only">
-        <!-- Excited raised brows -->
-        <path d="M93 72 Q104 65 113 72" fill="none" stroke="#070a14" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M127 72 Q136 65 147 72" fill="none" stroke="#070a14" stroke-width="4.5" stroke-linecap="round"/>
-        <!-- Happy gleaming eyes -->
-        <path d="M96 88 Q104 79 112 88" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M128 88 Q136 79 144 88" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <!-- Big shouting open mouth -->
-        <path d="M105 110 Q120 107 135 110 C135 126 128 131 120 131 C112 131 105 126 105 110 Z"
-              fill="#7f121b" stroke="#070a14" stroke-width="3.4" stroke-linejoin="round"/>
-        <path d="M108 111 L132 111 L130 116 L110 116 Z" fill="#ffffff"/>
-        <ellipse cx="120" cy="126" rx="7" ry="3.5" fill="#f06470"/>
-      </g>
-
-      <!-- 3. WRONG PICK EXPRESSION (Shocked / embarrassed!) -->
-      <g class="pose-layer pose-wrong-only">
-        <!-- Worried angled brows -->
-        <path d="M94 79 L112 73" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M146 79 L128 73" fill="none" stroke="#070a14" stroke-width="4.2" stroke-linecap="round"/>
-        <!-- Wide shocked eyes -->
-        <ellipse cx="104" cy="88" rx="8" ry="9" fill="#ffffff" stroke="#070a14" stroke-width="3.2"/>
-        <circle cx="104" cy="89" r="2.6" fill="#070a14"/>
-        <ellipse cx="136" cy="88" rx="8" ry="9" fill="#ffffff" stroke="#070a14" stroke-width="3.2"/>
-        <circle cx="136" cy="89" r="2.6" fill="#070a14"/>
-        <!-- Awkward wavy grimace mouth -->
-        <path d="M109 119 Q114 113 120 118 Q126 123 131 116"
-              fill="none" stroke="#070a14" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Comic sweat drop -->
-        <path d="M167 62 C167 62 175 74 175 79 C175 84 171 87 167 87 C163 87 159 84 159 79 C159 74 167 62 167 62 Z"
-              fill="#7dd3fc" stroke="#070a14" stroke-width="2.8"/>
-        <circle cx="165" cy="79" r="2" fill="#ffffff"/>
-      </g>
-
-      <!-- ARMS & HANDHELD MICROPHONE BY POSE -->
-      <!-- 1. IDLE ARM + MIC HELD READY NEAR CHEST -->
-      <g class="pose-layer pose-idle-only" stroke="#070a14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Forearm coming up from right side -->
-        <path d="M174 236 L160 188 L142 186 L146 236 Z" fill="#181c28"/>
-        <!-- Handheld Microphone -->
-        <g transform="translate(132, 134) rotate(-22)">
-          <rect x="8" y="22" width="12" height="44" rx="5" fill="#1c2333" stroke-width="3.4"/>
-          <rect x="8" y="27" width="12" height="6" fill="#f5c542" stroke-width="2.2"/>
-          <circle cx="14" cy="14" r="13" fill="url(#mwchar_micHead)" stroke-width="3.4"/>
-          <line x1="2" y1="14" x2="26" y2="14" stroke="#070a14" stroke-width="2.5"/>
-        </g>
-        <!-- Hand gripping mic -->
-        <rect x="139" y="166" width="22" height="22" rx="9" fill="#d99a6c"/>
-        <line x1="143" y1="173" x2="155" y2="173" stroke-width="2.5"/>
-        <line x1="143" y1="180" x2="155" y2="180" stroke-width="2.5"/>
-      </g>
-
-      <!-- 2. CORRECT POSE: MICROPHONE RAISED HIGH IN CELEBRATION! -->
-      <g class="pose-layer pose-correct-only" stroke="#070a14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Raised arm holding mic high -->
-        <path d="M176 200 L196 130 L176 122 L156 184 Z" fill="#181c28"/>
-        <!-- Raised Handheld Microphone -->
-        <g transform="translate(174, 58) rotate(14)">
-          <rect x="8" y="22" width="12" height="46" rx="5" fill="#1c2333" stroke-width="3.4"/>
-          <rect x="8" y="28" width="12" height="6" fill="#f5c542" stroke-width="2.2"/>
-          <circle cx="14" cy="14" r="14" fill="url(#mwchar_micHead)" stroke-width="3.4"/>
-          <line x1="1" y1="14" x2="27" y2="14" stroke="#070a14" stroke-width="2.5"/>
-          <!-- Sound waves around raised mic -->
-          <path d="M-8 6 Q-14 14 -8 22" fill="none" stroke="#ffd166" stroke-width="3.2"/>
-          <path d="M36 6 Q42 14 36 22" fill="none" stroke="#ffd166" stroke-width="3.2"/>
-        </g>
-        <!-- Hand gripping raised mic -->
-        <rect x="172" y="106" width="23" height="23" rx="9" fill="#d99a6c"/>
-        <!-- Left fist pumped up -->
-        <path d="M62 204 L42 148 L62 142 L80 190 Z" fill="#181c28"/>
-        <rect x="38" y="124" width="24" height="24" rx="10" fill="#d99a6c"/>
-      </g>
-
-      <!-- 3. WRONG POSE: HAND ON HIS HEAD (Classic facepalm / shock!) -->
-      <g class="pose-layer pose-wrong-only" stroke="#070a14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <!-- Left arm bent up to put hand on top of head -->
-        <path d="M58 196 L36 124 C34 114 40 105 50 102 L92 48 L106 60 L66 116 L76 186 Z" fill="#181c28"/>
-        <!-- Hand resting on top of his head -->
-        <path d="M84 42 C94 34 114 33 125 40 C130 44 128 54 118 55 L92 56 C83 56 79 47 84 42 Z" fill="#d99a6c"/>
-        <line x1="98" y1="39" x2="100" y2="51" stroke-width="2.5"/>
-        <line x1="110" y1="38" x2="111" y2="51" stroke-width="2.5"/>
-        <!-- Dropped microphone in other hand -->
-        <g transform="translate(158, 174) rotate(36)">
-          <rect x="8" y="20" width="11" height="40" rx="5" fill="#1c2333" stroke-width="3.2"/>
-          <rect x="8" y="25" width="11" height="5" fill="#f5c542" stroke-width="2"/>
-          <circle cx="13.5" cy="13" r="12" fill="url(#mwchar_micHead)" stroke-width="3.2"/>
-        </g>
-        <rect x="150" y="198" width="21" height="21" rx="8" fill="#d99a6c"/>
-      </g>
-    </g>
-
-    <!-- Studio desk edge at very bottom -->
-    <rect x="-4" y="224" width="248" height="20" fill="#0d1733" stroke="#070a14" stroke-width="4"/>
-    <rect x="18" y="229" width="204" height="5" rx="2.5" fill="#f5c542" opacity="0.85"/>
-  </svg></div>
+    <div class="hero-art">
+      <picture>
+        <source media="(max-width:760px)" srcset="assets/hero-mohamed-mic.webp">
+        <img src="assets/hero-mohamed.webp" width="720" height="960" alt="محمد" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <span class="kicker">ألعاب كورة بالعربي</span>
     <h1>عالم محمد</h1>
     <p class="lead">أنا محمد، ودي ٤٤ لعبة كورة عملتها بنفسي. كلها بتفتح في المتصفح على طول: من غير تحميل، ومن غير حساب، ومن غير ما تسيب رقمك.</p>
@@ -424,7 +217,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 
 <main>
   <section class="start">
-    <h2>لو مش عارف تبدأ منين</h2>
+    <h2><img class="face" src="assets/face-thinking.webp" width="44" height="44" alt="" loading="lazy" decoding="async">لو مش عارف تبدأ منين</h2>
     <p class="sub">أربع ألعاب بحطها في الأول دايمًا.</p>
     <div class="start-grid">
       <a class="game big" href="mohamed-commentator/" data-g="media">
@@ -457,6 +250,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </div>
     <section class="grp" data-grp="coach">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-board.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>إنت المدرب</h3>
         <p>قرارات وتشكيل وصفقات، والماتش بيتحسم على مزاجك.</p>
         <span class="n">٧</span>
@@ -501,6 +295,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </section>
     <section class="grp" data-grp="speed">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-ball.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>سرعة ورد فعل</h3>
         <p>حاجات بتخلص في نص دقيقة، ومحتاجة عينك وإيدك.</p>
         <span class="n">١٥</span>
@@ -585,6 +380,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </section>
     <section class="grp" data-grp="puzzle">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-headphones.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>بازل وتفكير</h3>
         <p>لوحات وكلمات وخطوط، ومحتاجة دماغ هادية.</p>
         <span class="n">١١</span>
@@ -649,6 +445,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </section>
     <section class="grp" data-grp="quiz">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-scarf.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>أسئلة وتحديات</h3>
         <p>اختبر معلوماتك في الكورة واعمل رقمك.</p>
         <span class="n">٦</span>
@@ -688,6 +485,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </section>
     <section class="grp" data-grp="media">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-mic.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>على الهوا</h3>
         <p>تعليق وبث ومونتاج، إنت اللي ورا الميكروفون.</p>
         <span class="n">٤</span>
@@ -717,6 +515,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
     </section>
     <section class="grp" data-grp="other">
       <div class="grp-head">
+        <span class="prop" aria-hidden="true"><img src="assets/prop-bag.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
         <h3>حاجة تانية</h3>
         <p>مش كورة، بس من نفس الورشة.</p>
         <span class="n">١</span>
@@ -732,13 +531,14 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
   </section>
 
   <div class="share">
+    <img class="face" src="assets/face-surprised.webp" width="74" height="74" alt="" loading="lazy" decoding="async">
     <h2>ابعتها لحد</h2>
     <p>لو عجبتك لعبة، ابعت الصفحة دي لحد بيحب الكورة. الرابط شغال على أي موبايل من غير تحميل.</p>
   </div>
 </main>
 
 <footer>
-  <svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l30 10v26c0 20-13 33-30 40C33 77 20 64 20 44V18z" fill="#12121a" stroke="#d6b256" stroke-width="5"/><circle cx="50" cy="47" r="14" fill="#f7f4ef"/><path d="M50 36.6l6.7 4.9-2.5 7.9h-8.4L43.3 41.5z" fill="#141014"/></svg>
+  <img class="face" src="assets/face-laugh.webp" width="58" height="58" alt="" loading="lazy" decoding="async">
   <p>عالم محمد · ألعاب كورة بالعربي</p>
   <p class="note">مشروع شخصي، ومش تابع لأي نادي أو جهة رسمية.</p>
   <p class="note"><a href="#top" style="color:#a9a2a0;text-decoration:underline">للفوق</a></p>
