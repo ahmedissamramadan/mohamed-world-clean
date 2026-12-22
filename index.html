@@ -50,7 +50,7 @@ p{margin:0}
     linear-gradient(180deg,#0b0b11,#07070a);
 }
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 26px,transparent 26px 52px);}
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.013) 0 26px,transparent 26px 52px);}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:620px;margin:0 auto}
 .crest-big{width:96px;height:96px;display:grid;place-items:center;border-radius:50%;
   background:radial-gradient(circle at 50% 35%,#1b1b25,#0a0a10);border:2px solid rgba(233,194,92,.55);
@@ -90,6 +90,13 @@ main{padding:22px 14px 6px;max-width:1080px;margin:0 auto}
 .start .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
 .start-grid{display:grid;gap:12px}
 @media (min-width:700px){.start-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* list head */
+.list-head{margin:0 2px 18px}
+.list-head h2{font-size:21px;display:flex;align-items:center;gap:9px}
+.list-head .n{font-size:12px;font-weight:700;color:#16090c;background:linear-gradient(135deg,var(--gold-soft),var(--gold));
+  border-radius:999px;padding:2px 10px}
+.list-head p{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:52ch}
 
 /* group */
 .grp{margin-bottom:26px}
@@ -210,12 +217,15 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
   </section>
 
   <section id="games">
-    <h2 class="sr">كل الألعاب</h2>
+    <div class="list-head">
+      <h2>الألعاب كلها <span class="n">٤٤</span></h2>
+      <p>كل الألعاب دي بتلعبها لوحدك. اللي جنبه علامة «سريعة» بيخلص في دقيقة أو أقل.</p>
+    </div>
     <section class="grp" data-grp="coach">
       <div class="grp-head">
         <h3>إنت المدرب</h3>
         <p>قرارات وتشكيل وصفقات، والماتش بيتحسم على مزاجك.</p>
-        <span class="n">7</span>
+        <span class="n">٧</span>
       </div>
       <div class="list">
       <a class="game" href="tactical-eleven/" data-g="coach">
@@ -259,7 +269,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       <div class="grp-head">
         <h3>سرعة ورد فعل</h3>
         <p>حاجات بتخلص في نص دقيقة، ومحتاجة عينك وإيدك.</p>
-        <span class="n">15</span>
+        <span class="n">١٥</span>
       </div>
       <div class="list">
       <a class="game" href="whistle-ref/" data-g="speed" data-q="1">
@@ -343,7 +353,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       <div class="grp-head">
         <h3>بازل وتفكير</h3>
         <p>لوحات وكلمات وخطوط، ومحتاجة دماغ هادية.</p>
-        <span class="n">11</span>
+        <span class="n">١١</span>
       </div>
       <div class="list">
       <a class="game" href="pass-chain/" data-g="puzzle">
@@ -407,7 +417,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       <div class="grp-head">
         <h3>أسئلة وتحديات</h3>
         <p>اختبر معلوماتك في الكورة واعمل رقمك.</p>
-        <span class="n">6</span>
+        <span class="n">٦</span>
       </div>
       <div class="list">
       <a class="game" href="match-cards/" data-g="quiz">
@@ -446,7 +456,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       <div class="grp-head">
         <h3>على الهوا</h3>
         <p>تعليق وبث ومونتاج، إنت اللي ورا الميكروفون.</p>
-        <span class="n">4</span>
+        <span class="n">٤</span>
       </div>
       <div class="list">
       <a class="game" href="mohamed-commentator/" data-g="media">
@@ -475,7 +485,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       <div class="grp-head">
         <h3>حاجة تانية</h3>
         <p>مش كورة، بس من نفس الورشة.</p>
-        <span class="n">1</span>
+        <span class="n">١</span>
       </div>
       <div class="list">
       <a class="game" href="fahhemni-ghalat/" data-g="other">
@@ -497,6 +507,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
   <svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l30 10v26c0 20-13 33-30 40C33 77 20 64 20 44V18z" fill="#12121a" stroke="#d6b256" stroke-width="5"/><circle cx="50" cy="47" r="14" fill="#f7f4ef"/><path d="M50 36.6l6.7 4.9-2.5 7.9h-8.4L43.3 41.5z" fill="#141014"/></svg>
   <p>عالم محمد · ألعاب كورة بالعربي</p>
   <p class="note">مشروع شخصي، ومش تابع لأي نادي أو جهة رسمية.</p>
+  <p class="note"><a href="#top" style="color:#a9a2a0;text-decoration:underline">للفوق</a></p>
 </footer>
 
 <script>
