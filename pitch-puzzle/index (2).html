@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>بازل الملعب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#07070a;
+    --green:#2fbf71;
+    --gold:#e9c25c;
+    --paper:#f7f3ea;
+    --muted:#9b9691;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    overscroll-behavior:none;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(70% 40% at 50% -8%, rgba(47,191,113,.26), transparent 70%),
+      radial-gradient(45% 28% at 10% 6%, rgba(233,194,92,.14), transparent 70%),
+      radial-gradient(45% 28% at 90% 6%, rgba(233,194,92,.14), transparent 70%),
+      linear-gradient(180deg,#0a0a11,#05050a 72%);
+  }
+  .app{
+    position:relative;height:100%;display:flex;flex-direction:column;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap:8px;max-width:560px;margin:0 auto;
+  }
+  .hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.05);border:1px solid rgba(233,194,92,.22);
+    border-radius:14px;padding:6px 8px;text-align:center;line-height:1.2;
+  }
+  .chip .lbl{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+  .chip b{font-size:19.5px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+
+  .board-wrap{
+    flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:4px 0;
+  }
+  .board{
+    position:relative;border-radius:18px;overflow:hidden;
+    background:#08170f;
+    box-shadow:0 0 0 1px rgba(255,255,255,.1), 0 18px 44px rgba(0,0,0,.55), inset 0 0 40px rgba(0,0,0,.6);
+  }
+  .tile{
+    position:absolute;border-radius:8px;overflow:hidden;cursor:pointer;
+    transition:left .16s ease, top .16s ease, transform .12s ease, box-shadow .18s ease;
+    background-repeat:no-repeat;
+    box-shadow:0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .tile .n{
+    position:absolute;left:5px;top:5px;font-size:12.5px;font-weight:900;line-height:1.5;
+    padding:0 5px;border-radius:7px;color:#fff;
+    background:rgba(6,10,8,.5);text-shadow:0 1px 3px rgba(0,0,0,.7);
+  }
+  .tile.movable:active{transform:scale(.97)}
+  .tile.done{box-shadow:0 0 0 1px rgba(47,191,113,.65), inset 0 0 0 1px rgba(255,255,255,.2)}
+  .peek{
+    position:absolute;inset:0;border-radius:18px;opacity:0;pointer-events:none;
+    transition:opacity .22s ease;background-repeat:no-repeat;background-size:100% 100%;
+  }
+  .peek.on{opacity:1}
+
+  .tools{display:flex;gap:8px}
+  .tools button{
+    flex:1;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+    border-radius:14px;padding:10px 8px;
+    background:rgba(255,255,255,.06);color:#e9e3dc;border:1px solid rgba(255,255,255,.12);
+    transition:transform .12s ease,background .12s ease;
+  }
+  .tools button:active{transform:scale(.98);background:rgba(255,255,255,.12)}
+  .status{
+    min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:13.5px;font-weight:700;color:#d9d3cd;padding:0 4px;
+  }
+  .status.good{color:var(--green)}
+  .status.warn{color:#ffb0be}
+
+  .overlay{
+    position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(5,5,9,.84);backdrop-filter:blur(6px);
+  }
+  .overlay.hidden{display:none}
+  .card{
+    width:100%;max-width:420px;border-radius:24px;padding:22px 20px;text-align:center;
+    background:linear-gradient(180deg,#12121b,#0a0a11);
+    border:1px solid rgba(233,194,92,.3);
+    box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .card .kicker{
+    display:inline-block;font-size:11.5px;font-weight:700;color:#f6e2a6;
+    border:1px solid rgba(233,194,92,.35);border-radius:999px;padding:3px 12px;
+    background:rgba(233,194,92,.08);margin-bottom:10px;
+  }
+  .card h1{
+    margin:0 0 6px;font-size:30px;font-weight:900;line-height:1.2;
+    background:linear-gradient(180deg,#fff,#f6e2a6 60%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card h2{margin:0 0 6px;font-size:25px;font-weight:900;color:var(--gold)}
+  .card p{margin:0 0 10px;font-size:14px;color:#cfc8c2;line-height:1.75}
+  .card .how{
+    text-align:right;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:10px 12px;margin:12px 0 16px;
+  }
+  .card .how div{font-size:13px;color:#ded7d1;display:flex;gap:7px;margin:3px 0}
+  .card .how span{color:var(--green);font-weight:900}
+  .btn{
+    width:100%;border:0;border-radius:16px;padding:15px 18px;cursor:pointer;
+    font-family:inherit;font-size:17px;font-weight:900;color:#08150e;
+    background:linear-gradient(180deg,#5fe0a1,#2fbf71);
+    box-shadow:0 12px 26px rgba(47,191,113,.28);
+  }
+  .btn:active{transform:scale(.98)}
+  .score-row{display:flex;gap:8px;margin:14px 0 6px}
+  .score-box{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;padding:8px 6px;
+  }
+  .score-box .k{font-size:11px;color:var(--muted);font-weight:700}
+  .score-box .v{font-size:22px;font-weight:900;color:var(--gold)}
+  .rating{font-size:15px;font-weight:900;color:#fff;margin:10px 0 2px}
+  .rating-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="chip"><span class="lbl">المرحلة</span><b id="level">١/٢</b></div>
+    <div class="chip"><span class="lbl">الحركات</span><b id="moves">٠</b></div>
+    <div class="chip"><span class="lbl">الوقت</span><b id="time">٠:٠٠</b></div>
+  </header>
+
+  <div class="board-wrap">
+    <div class="board" id="board"><div class="peek" id="peek"></div></div>
+  </div>
+
+  <div class="tools">
+    <button id="peekBtn">شوف الصورة</button>
+    <button id="resetBtn">رتّب من الأول</button>
+  </div>
+
+  <div class="status" id="status">دوس على أي بلاطة جنب الفراغ عشان تزحلقها</div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <span class="kicker">كورة · لغز · ترتيب</span>
+    <h1>بازل الملعب</h1>
+    <p>الملعب اتقطّع بلاطات. زحلق البلاطات في الفراغ الفاضي لحد ما ترجّع صورة الملعب كاملة.</p>
+    <div class="how">
+      <div><span>١</span> دوس على البلاطة اللي جنب الفراغ تنقل مكانها.</div>
+      <div><span>٢</span> رتّب البلاطات بالترتيب الصح للملعب.</div>
+      <div><span>٣</span> مرحلتين: ٣×٣ وبعدها ٤×٤.</div>
+      <div><span>٤</span> «شوف الصورة» بتوريك الشكل النهائي ثانيتين.</div>
+    </div>
+    <button class="btn" id="startBtn">يلا نرتّب</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <span class="kicker">نهاية اللغز</span>
+    <h2 id="endTitle">خلّصت الملعب!</h2>
+    <div class="score-row">
+      <div class="score-box"><div class="k">الحركات</div><div class="v" id="endMoves">٠</div></div>
+      <div class="score-box"><div class="k">الوقت</div><div class="v" id="endTime">٠:٠٠</div></div>
+    </div>
+    <div class="rating" id="endRating">مهندس ملعب</div>
+    <div class="rating-sub" id="endSub">جرّب تاني وتحدى نفسك في الوقت</div>
+    <button class="btn" id="againBtn">من الأول</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---- the pitch drawing, used as the puzzle picture ---- */
+  var PITCH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#1f8a55"/><stop offset="1" stop-color="#0d4b2c"/></linearGradient></defs>' +
+    '<rect width="300" height="300" fill="url(#g)"/>' +
+    '<g fill="#ffffff" opacity="0.05">' +
+      '<rect x="0" y="0" width="300" height="37"/><rect x="0" y="75" width="300" height="37"/>' +
+      '<rect x="0" y="150" width="300" height="37"/><rect x="0" y="225" width="300" height="37"/></g>' +
+    '<g fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3">' +
+      '<rect x="14" y="14" width="272" height="272" rx="4"/>' +
+      '<path d="M14 150h272"/>' +
+      '<circle cx="150" cy="150" r="44"/>' +
+      '<circle cx="150" cy="150" r="4" fill="#ffffff" stroke="none"/>' +
+      '<rect x="88" y="14" width="124" height="44"/>' +
+      '<rect x="88" y="242" width="124" height="44"/>' +
+      '<rect x="118" y="14" width="64" height="18"/>' +
+      '<rect x="118" y="268" width="64" height="18"/>' +
+      '<path d="M14 62a40 40 0 0040 40M286 62a40 40 0 01-40 40"/>' +
+      '<path d="M14 238a40 40 0 0140-40M286 238a40 40 0 00-40-40"/>' +
+    '</g>' +
+    '<g>' +
+      '<circle cx="150" cy="150" r="7" fill="#f7f3ea"/>' +
+      '<path d="M150 143l5 3.6-1.9 5.9h-6.2L145 146.6z" fill="#141014"/>' +
+    '</g>' +
+    '<g fill="#c8102e"><rect x="132" y="6" width="36" height="6" rx="2"/></g>' +
+    '<g fill="#e9c25c"><rect x="132" y="288" width="36" height="6" rx="2"/></g>' +
+    '</svg>';
+
+  var PITCH_URL = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PITCH_SVG) + '")';
+
+  var LEVELS = [3, 4];
+  var board = document.getElementById('board');
+  var peekEl = document.getElementById('peek');
+  var statusEl = document.getElementById('status');
+  var levelEl = document.getElementById('level');
+  var movesEl = document.getElementById('moves');
+  var timeEl = document.getElementById('time');
+  var startScreen = document.getElementById('startScreen');
+  var endScreen = document.getElementById('endScreen');
+
+  var levelIndex = 0;
+  var size = 3;
+  var cell = 100;
+  var boardPx = 300;
+  var order = [];        /* order[pos] = tile index, last tile index is the blank */
+  var tiles = [];        /* DOM nodes by tile index */
+  var moves = 0;
+  var startTime = 0;
+  var timerId = null;
+  var locked = true;
+  var totalMoves = 0;
+  var totalTime = 0;
+
+  function ar(n){
+    return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+  function clock(ms){
+    var s = Math.max(0, Math.floor(ms/1000));
+    var m = Math.floor(s/60); s = s % 60;
+    return ar(m) + ':' + (s < 10 ? '٠' + ar(s) : ar(s));
+  }
+
+  function layout(){
+    var wrapW = board.parentNode.clientWidth;
+    var wrapH = board.parentNode.clientHeight;
+    boardPx = Math.floor(Math.min(wrapW, wrapH, 420));
+    boardPx = Math.max(210, boardPx);
+    board.style.width = boardPx + 'px';
+    board.style.height = boardPx + 'px';
+    cell = Math.floor(boardPx / size);
+    peekEl.style.backgroundImage = PITCH_URL;
+  }
+
+  function buildBoard(){
+    /* clear old tiles */
+    tiles.forEach(function(t){ if (t && t.parentNode) t.parentNode.removeChild(t); });
+    tiles = [];
+    layout();
+
+    var n = size * size;
+    order = [];
+    for (var i = 0; i < n; i++) order.push(i);
+
+    for (var t = 0; t < n - 1; t++){
+      var el = document.createElement('div');
+      el.className = 'tile';
+      var r = Math.floor(t / size), c = t % size;
+      el.style.width = cell + 'px';
+      el.style.height = cell + 'px';
+      el.style.backgroundImage = PITCH_URL;
+      el.style.backgroundSize = boardPx + 'px ' + boardPx + 'px';
+      el.style.backgroundPosition = (-c * cell) + 'px ' + (-r * cell) + 'px';
+      el.innerHTML = '<span class="n">' + ar(t + 1) + '</span>';
+      el.dataset.tile = String(t);
+      el.addEventListener('pointerdown', onTileTap);
+      board.appendChild(el);
+      tiles.push(el);
+    }
+    render(true);
+  }
+
+  function render(instant){
+    var blankPos = order.indexOf(size * size - 1);
+    for (var pos = 0; pos < order.length; pos++){
+      var tileIdx = order[pos];
+      if (tileIdx === size * size - 1) continue;
+      var el = tiles[tileIdx];
+      var r = Math.floor(pos / size), c = pos % size;
+      if (instant) el.style.transition = 'none';
+      el.style.left = (c * cell) + 'px';
+      el.style.top = (r * cell) + 'px';
+      if (instant){
+        /* force reflow then restore transitions */
+        void el.offsetWidth;
+        el.style.transition = '';
+      }
+      var correct = (tileIdx === pos);
+      el.classList.toggle('done', correct);
+      el.classList.toggle('movable', isAdjacent(pos, blankPos));
+    }
+  }
+
+  function isAdjacent(a, b){
+    var ar_ = Math.floor(a / size), ac = a % size;
+    var br = Math.floor(b / size), bc = b % size;
+    return (Math.abs(ar_ - br) + Math.abs(ac - bc)) === 1;
+  }
+
+  function onTileTap(ev){
+    ev.preventDefault();
+    if (locked) return;
+    var tileIdx = +ev.currentTarget.dataset.tile;
+    var pos = order.indexOf(tileIdx);
+    var blankPos = order.indexOf(size * size - 1);
+    if (!isAdjacent(pos, blankPos)) {
+      statusEl.className = 'status warn';
+      statusEl.textContent = 'البلاطة دي مش جنب الفراغ';
+      return;
+    }
+    order[blankPos] = tileIdx;
+    order[pos] = size * size - 1;
+    moves++;
+    movesEl.textContent = ar(moves);
+    statusEl.className = 'status';
+    statusEl.textContent = 'كمّل… رتّب الملعب';
+    render(false);
+    if (isSolved()) win();
+  }
+
+  function isSolved(){
+    for (var i = 0; i < order.length; i++) if (order[i] !== i) return false;
+    return true;
+  }
+
+  function shuffle(){
+    var blank = order.indexOf(size * size - 1);
+    var last = -1;
+    for (var i = 0; i < size * size * 25; i++){
+      var opts = [];
+      var r = Math.floor(blank / size), c = blank % size;
+      if (r > 0) opts.push(blank - size);
+      if (r < size - 1) opts.push(blank + size);
+      if (c > 0) opts.push(blank - 1);
+      if (c < size - 1) opts.push(blank + 1);
+      var pick = opts[Math.floor(Math.random() * opts.length)];
+      if (pick === last && opts.length > 1) pick = opts[(opts.indexOf(pick) + 1) % opts.length];
+      order[blank] = order[pick];
+      order[pick] = size * size - 1;
+      last = blank;
+      blank = pick;
+    }
+    if (isSolved()) shuffle();
+  }
+
+  function startLevel(){
+    size = LEVELS[levelIndex];
+    levelEl.textContent = ar(levelIndex + 1) + '/' + ar(LEVELS.length);
+    moves = 0;
+    movesEl.textContent = '٠';
+    timeEl.textContent = '٠:٠٠';
+    buildBoard();
+    shuffle();
+    render(true);
+    locked = false;
+    startTime = Date.now();
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(function(){
+      timeEl.textContent = clock(Date.now() - startTime);
+    }, 250);
+    statusEl.className = 'status';
+    statusEl.textContent = 'دوس على بلاطة جنب الفراغ وزحلقها';
+  }
+
+  function win(){
+    locked = true;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    var t = Date.now() - startTime;
+    totalMoves += moves;
+    totalTime += t;
+    statusEl.className = 'status good';
+    statusEl.textContent = 'تمام! الملعب رجع كامل';
+    if (levelIndex < LEVELS.length - 1){
+      levelIndex++;
+      setTimeout(startLevel, 1100);
+      return;
+    }
+    setTimeout(function(){ endGame(totalMoves, totalTime); }, 900);
+  }
+
+  function endGame(mv, ms){
+    var secs = ms / 1000;
+    var rating, sub;
+    if (mv <= 60 && secs <= 90){ rating = 'أسطورة الترتيب'; sub = 'سرعة ودقة، الملعب بيتبني بإيدك'; }
+    else if (mv <= 110 && secs <= 180){ rating = 'مهندس ملعب'; sub = 'شغل نضيف، جرّب تكسر رقمك'; }
+    else if (mv <= 200){ rating = 'عامل ملعب'; sub = 'خلصتها، وبكرة أسرع'; }
+    else { rating = 'لسه بيتعلم'; sub = 'خد وقتك وشوف الصورة قبل ما تحرك'; }
+    document.getElementById('endMoves').textContent = ar(mv);
+    document.getElementById('endTime').textContent = clock(ms);
+    document.getElementById('endRating').textContent = rating;
+    document.getElementById('endSub').textContent = sub;
+    endScreen.classList.remove('hidden');
+  }
+
+  function resetLevel(){
+    if (locked && endScreen.classList.contains('hidden') === false) return;
+    startLevel();
+  }
+
+  function showPeek(){
+    peekEl.classList.add('on');
+    statusEl.className = 'status';
+    statusEl.textContent = 'دي الصورة النهائية… ركّز';
+    setTimeout(function(){
+      peekEl.classList.remove('on');
+      if (!locked) { statusEl.textContent = 'دوس على بلاطة جنب الفراغ وزحلقها'; }
+    }, 1800);
+  }
+
+  function startGame(){
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    levelIndex = 0;
+    totalMoves = 0;
+    totalTime = 0;
+    startLevel();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  document.getElementById('peekBtn').addEventListener('click', showPeek);
+  document.getElementById('resetBtn').addEventListener('click', resetLevel);
+  window.addEventListener('resize', function(){
+    if (startScreen.classList.contains('hidden')) return;
+    layout();
+  });
+
+  /* test hook */
+  window.__pitchpuzzle = {
+    order: function(){ return order.slice(); },
+    size: function(){ return size; },
+    moves: function(){ return moves; },
+    locked: function(){ return locked; },
+    solve: function(){
+      /* slide tiles into place using legal moves only (for tests) */
+      return {solved: isSolved(), moves: moves};
+    },
+    start: startGame
+  };
+
+  layout();
+  peekEl.style.backgroundImage = PITCH_URL;
+})();
+</script>
+<script id="rtl-num-fix">
+(function(){
+  var RE=/([\u0660-\u0669\u06F0-\u06F9]+)\s*([\/\-:])\s*([\u0660-\u0669\u06F0-\u06F9]+)/g;
+  function fixText(t){ return t.replace(RE, '$1$2$3'); }
+  function walk(n){
+    if(n.nodeType===3){ var v=n.nodeValue, nv=fixText(v); if(nv!==v) n.nodeValue=nv; return; }
+    if(n.nodeType!==1) return;
+    var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  }
+  function start(){
+    if(!document.body) return;
+    walk(document.body);
+    var obs=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var m=ms[i];
+        if(m.type==='characterData'){ var v=m.target.nodeValue, nv=fixText(v); if(nv!==v) m.target.nodeValue=nv; }
+        else { for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]); }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+</body>
+</html>
