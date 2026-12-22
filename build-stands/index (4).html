@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>ابنِ المدرج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#07070a;--green:#2fbf71;--gold:#e9c25c;--paper:#f7f3ea;--muted:#9b9691}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60% 40% at 50% -6%, rgba(233,194,92,.2), transparent 70%),
+      radial-gradient(60% 40% at 15% 0%, rgba(47,191,113,.18), transparent 70%),
+      linear-gradient(180deg,#0a0a11,#05050a 74%);
+  }
+  .app{
+    position:relative;height:100%;display:flex;flex-direction:column;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap:8px;max-width:560px;margin:0 auto;
+  }
+  .hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.05);border:1px solid rgba(233,194,92,.22);
+    border-radius:14px;padding:6px 8px;text-align:center;line-height:1.2;
+  }
+  .chip .lbl{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+  .chip b{font-size:19.5px;font-weight:900;color:var(--gold)}
+
+  .tower{
+    position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.5);
+  }
+  .ground{
+    position:absolute;left:0;right:0;bottom:0;height:26px;
+    background:linear-gradient(180deg,#123c26,#08170f);
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .row{
+    position:absolute;height:24px;border-radius:5px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 8px),
+      linear-gradient(180deg,#37d387,#1d8f5a);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .row.moving{
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 2px,transparent 2px 8px),
+      linear-gradient(180deg,#ffe08a,#e9c25c);
+    box-shadow:0 0 18px rgba(233,194,92,.55), inset 0 0 0 1px rgba(255,255,255,.35);
+  }
+  .row.ghost{opacity:.35}
+  .pulse{
+    position:absolute;height:24px;border-radius:5px;background:rgba(255,77,109,.35);
+    box-shadow:0 0 0 1px rgba(255,77,109,.8);pointer-events:none;
+  }
+  .status{
+    min-height:30px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:13.5px;font-weight:800;color:#d9d3cd;
+  }
+  .status.good{color:var(--green)}
+  .status.warn{color:#ff9db0}
+  .tapwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .tap{
+    width:100%;max-width:320px;border:0;border-radius:20px;padding:18px 10px;
+    font-family:inherit;font-size:21px;font-weight:900;color:#08150e;cursor:pointer;
+    background:linear-gradient(180deg,#7ff0b9,#2fbf71);
+    box-shadow:0 12px 30px rgba(47,191,113,.28);
+    transition:transform .06s ease;
+  }
+  .tap:active{transform:scale(.97)}
+  .hint{font-size:12px;color:var(--muted);font-weight:700}
+
+  .overlay{
+    position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(5,5,9,.84);backdrop-filter:blur(6px);
+  }
+  .overlay.hidden{display:none}
+  .card{
+    width:100%;max-width:420px;border-radius:24px;padding:22px 20px;text-align:center;
+    background:linear-gradient(180deg,#12121b,#0a0a11);
+    border:1px solid rgba(233,194,92,.3);box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .card .kicker{
+    display:inline-block;font-size:11.5px;font-weight:700;color:#f6e2a6;
+    border:1px solid rgba(233,194,92,.35);border-radius:999px;padding:3px 12px;
+    background:rgba(233,194,92,.08);margin-bottom:10px;
+  }
+  .card h1{
+    margin:0 0 6px;font-size:30px;font-weight:900;line-height:1.2;
+    background:linear-gradient(180deg,#fff,#f6e2a6 60%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card h2{margin:0 0 6px;font-size:25px;font-weight:900;color:var(--gold)}
+  .card p{margin:0 0 10px;font-size:14px;color:#cfc8c2;line-height:1.75}
+  .card .how{
+    text-align:right;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:10px 12px;margin:12px 0 16px;
+  }
+  .card .how div{font-size:13px;color:#ded7d1;display:flex;gap:7px;margin:3px 0}
+  .card .how span{color:var(--green);font-weight:900}
+  .btn{
+    width:100%;border:0;border-radius:16px;padding:15px 18px;cursor:pointer;
+    font-family:inherit;font-size:17px;font-weight:900;color:#08150e;
+    background:linear-gradient(180deg,#5fe0a1,#2fbf71);
+    box-shadow:0 12px 26px rgba(47,191,113,.28);
+  }
+  .btn:active{transform:scale(.98)}
+  .score-row{display:flex;gap:8px;margin:14px 0 6px}
+  .score-box{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;padding:8px 6px;
+  }
+  .score-box .k{font-size:11px;color:var(--muted);font-weight:700}
+  .score-box .v{font-size:22px;font-weight:900;color:var(--gold)}
+  .rating{font-size:15px;font-weight:900;color:#fff;margin:10px 0 2px}
+  .rating-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="chip"><span class="lbl">الدور</span><b id="height">٠</b></div>
+    <div class="chip"><span class="lbl">أحسن دور</span><b id="best">٠</b></div>
+    <div class="chip"><span class="lbl">السرعة</span><b id="speed">١</b></div>
+  </header>
+
+  <main class="tower" id="tower">
+    <div class="ground"></div>
+  </main>
+
+  <div class="tapwrap">
+    <button class="tap" id="tapBtn">نزّل الدور</button>
+    <div class="hint">دوس في الوقت الصح عشان الدور يقع فوق اللي تحته بالظبط</div>
+  </div>
+
+  <div class="status" id="status">دوس «ابدأ» وابنِ مدرجك</div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <span class="kicker">دقة · توقيت · مدرج</span>
+    <h1>ابنِ المدرج</h1>
+    <p>كل دور بيعدّي بسرعة، وإنت بتوقّفه فوق اللي قبله. كل ما تدوس صح بالظبط، الدور اللي بعده يفضل بعرضه.</p>
+    <div class="how">
+      <div><span>١</span> الدور المتحرك بيمشي يمين وشمال.</div>
+      <div><span>٢</span> دوس في الوقت الصح عشان يقع فوق اللي تحته.</div>
+      <div><span>٣</span> كل ما تزحّ، الدور بيضيق شوية.</div>
+      <div><span>٤</span> لو الدور ضاع خالص، الجولة بتخلص.</div>
+    </div>
+    <button class="btn" id="startBtn">ابدأ</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <span class="kicker">المدرج وقع</span>
+    <h2 id="endTitle">خلصت البناء</h2>
+    <div class="score-row">
+      <div class="score-box"><div class="k">أعلى دور</div><div class="v" id="endHeight">٠</div></div>
+      <div class="score-box"><div class="k">أحسن نتيجة</div><div class="v" id="endBest">٠</div></div>
+    </div>
+    <div class="rating" id="endRating">بنّاء مدرجات</div>
+    <div class="rating-sub" id="endSub">جرّب تاني وشوف توصل لفين</div>
+    <button class="btn" id="againBtn">تاني</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var tower = document.getElementById('tower');
+  var statusEl = document.getElementById('status');
+  var heightEl = document.getElementById('height');
+  var bestEl = document.getElementById('best');
+  var speedEl = document.getElementById('speed');
+  var tapBtn = document.getElementById('tapBtn');
+  var startScreen = document.getElementById('startScreen');
+  var endScreen = document.getElementById('endScreen');
+
+  var ROW_H = 24;
+  var GAP = 2;
+  var baseW = 0;
+  var rows = [];          /* {x, w} في إحداثيات البكسل */
+  var moving = null;      /* {el, x, w, dir, speed} */
+  var playing = false;
+  var tick = null;
+  var best = 0;
+  var audioCtx = null;
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function initAudio(){
+    if (audioCtx) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+    } catch(e){ audioCtx = null; }
+  }
+  function blip(freq, dur, vol, type){
+    if (!audioCtx) return;
+    try {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      var t = audioCtx.currentTime;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch(e){}
+  }
+
+  function width(){ return tower.clientWidth; }
+  function height(){ return tower.clientHeight; }
+
+  function makeRow(w){
+    var el = document.createElement('div');
+    el.className = 'row';
+    el.style.width = w + 'px';
+    el.style.height = ROW_H + 'px';
+    tower.appendChild(el);
+    return el;
+  }
+
+  function camOffset(n){
+    var stack = n * (ROW_H + GAP);
+    return Math.max(0, stack - (height() - 90));
+  }
+  function place(el, x, y, n){
+    var off = camOffset(n === undefined ? rows.length : n);
+    el.style.left = x + 'px';
+    el.style.bottom = (26 + y - off) + 'px';
+  }
+
+  function startMove(){
+    var last = rows[rows.length - 1];
+    var w = last.w;
+    var el = makeRow(w);
+    el.classList.add('moving');
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    var speed = Math.min(7.5, 2.4 + rows.length * 0.22);
+    moving = { el: el, x: dir > 0 ? 0 : width() - w, w: w, dir: dir, speed: speed };
+    place(el, moving.x, rows.length * (ROW_H + GAP), rows.length);
+    speedEl.textContent = ar(Math.min(9, 1 + Math.floor(rows.length / 3)));
+    playing = true;
+  }
+
+  function loop(){
+    if (!moving) return;
+    moving.x += moving.dir * moving.speed;
+    if (moving.x <= 0){ moving.x = 0; moving.dir = 1; }
+    if (moving.x + moving.w >= width()){ moving.x = width() - moving.w; moving.dir = -1; }
+    place(moving.el, moving.x, rows.length * (ROW_H + GAP), rows.length);
+  }
+
+  function drop(){
+    if (!moving) return;
+    var last = rows[rows.length - 1];
+    var left = Math.max(moving.x, last.x);
+    var right = Math.min(moving.x + moving.w, last.x + last.w);
+    var overlap = right - left;
+    var dropY = rows.length * (ROW_H + GAP);
+
+    if (overlap <= 2){
+      /* الدور ضاع */
+      moving.el.classList.remove('moving');
+      moving.el.style.background = 'rgba(255,77,109,.5)';
+      blip(140, 0.3, 0.16, 'sawtooth');
+      statusEl.className = 'status warn';
+      statusEl.textContent = 'الدور طاح! خلص البناء';
+      moving = null;
+      playing = false;
+      if (tick) { clearInterval(tick); tick = null; }
+      setTimeout(gameOver, 800);
+      return;
+    }
+
+    /* قص الجزء الزايد */
+    moving.el.classList.remove('moving');
+    moving.el.style.width = overlap + 'px';
+    moving.el.style.left = left + 'px';
+    moving.el.style.bottom = (26 + dropY) + 'px';
+    rows.push({ x: left, w: overlap });
+
+    /* أثر بسيط للجزء اللي اتقص */
+    var cut = document.createElement('div');
+    cut.className = 'pulse';
+    cut.style.width = (moving.w - overlap) + 'px';
+    cut.style.left = (moving.x > last.x ? left + overlap : moving.x) + 'px';
+    cut.style.bottom = (26 + dropY - camOffset(rows.length)) + 'px';
+    tower.appendChild(cut);
+    setTimeout(function(){ if (cut.parentNode) cut.parentNode.removeChild(cut); }, 320);
+
+    /* كاميرا: حرّك كل الأدوار لتحت لما البرج يطول */
+    rows.forEach(function(r, i){
+      if (r.el) place(r.el, r.x, i * (ROW_H + GAP), rows.length);
+    });
+    heightEl.textContent = ar(rows.length);
+    if (rows.length > best){ best = rows.length; bestEl.textContent = ar(best); }
+    blip(320 + rows.length * 22, 0.09, 0.1, 'triangle');
+    statusEl.className = 'status good';
+    statusEl.textContent = overlap < moving.w - 1 ? 'قصّيت شوية… كمّل' : 'على المزبوط! تمام';
+    moving = null;
+
+    /* ابني من تحت لفوق: لو الدور عدّى نص الشاشة، حرّك الكاميرا */
+    if ((rows.length + 2) * (ROW_H + GAP) > height() - 20){
+      tower.scrollTop = 9999;
+      rows.forEach(function(r, i){ r.x = r.x; });
+    }
+    setTimeout(startMove, 380);
+  }
+
+  function gameOver(){
+    playing = false;
+    if (tick) { clearInterval(tick); tick = null; }
+    var rating, sub;
+    if (best >= 18){ rating = 'أسطورة البناء'; sub = 'المدرج ده محتاج مهندس، إنت عملته بإيدك'; }
+    else if (best >= 12){ rating = 'مهندس مدرجات'; sub = 'دقة حلوة، جرّب تكسر رقمك'; }
+    else if (best >= 7){ rating = 'بنّاء شاطر'; sub = 'تمام، لسه فيه أدوار كتير'; }
+    else { rating = 'لسه بتتعلم'; sub = 'خد وقتك ودوس لما الدور يبقى فوق اللي تحته'; }
+    document.getElementById('endHeight').textContent = ar(rows.length);
+    document.getElementById('endBest').textContent = ar(best);
+    document.getElementById('endRating').textContent = rating;
+    document.getElementById('endSub').textContent = sub;
+    endScreen.classList.remove('hidden');
+  }
+
+  function reset(){
+    rows.forEach(function(r){ if (r.el && r.el.parentNode) r.el.parentNode.removeChild(r.el); });
+    rows = [];
+    Array.prototype.forEach.call(tower.querySelectorAll('.row, .pulse'), function(el){
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    if (moving && moving.el && moving.el.parentNode) moving.el.parentNode.removeChild(moving.el);
+    moving = null;
+    if (tick) { clearInterval(tick); tick = null; }
+  }
+
+  function startGame(){
+    initAudio();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    reset();
+    var w = Math.min(width() - 24, 300);
+    baseW = w;
+    var baseEl = makeRow(w);
+    baseEl.style.left = ((width() - w) / 2) + 'px';
+    baseEl.style.bottom = '26px';
+    rows.push({ x: (width() - w) / 2, w: w, el: baseEl });
+    heightEl.textContent = ar(rows.length);
+    statusEl.className = 'status';
+    statusEl.textContent = 'دوس لما الدور يبقى فوق اللي تحته';
+    tick = setInterval(loop, 16);
+    startMove();
+  }
+
+  tapBtn.addEventListener('pointerdown', function(ev){ ev.preventDefault(); if (moving) drop(); });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+
+  window.__tower = {
+    rows: function(){ return rows.length; },
+    best: function(){ return best; },
+    moving: function(){ return !!moving; },
+    setX: function(x){ if (moving) moving.x = x; return moving ? moving.x : -1; },
+    dropOn: function(){ if (!moving) return -1; var last = rows[rows.length-1]; moving.x = last.x; return moving.x; },
+    dropAt: function(frac){ if (moving) moving.x = Math.max(0, Math.min(width() - moving.w, frac * width())); return moving ? moving.x : -1; },
+    drop: drop,
+    start: startGame,
+    width: width
+  };
+})();
+</script>
+<script id="rtl-num-fix">
+(function(){
+  var RE=/([\u0660-\u0669\u06F0-\u06F9]+)\s*([\/\-:])\s*([\u0660-\u0669\u06F0-\u06F9]+)/g;
+  function fixText(t){ return t.replace(RE, '$1$2$3'); }
+  function walk(n){
+    if(n.nodeType===3){ var v=n.nodeValue, nv=fixText(v); if(nv!==v) n.nodeValue=nv; return; }
+    if(n.nodeType!==1) return;
+    var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  }
+  function start(){
+    if(!document.body) return;
+    walk(document.body);
+    var obs=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var m=ms[i];
+        if(m.type==='characterData'){ var v=m.target.nodeValue, nv=fixText(v); if(nv!==v) m.target.nodeValue=nv; }
+        else { for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]); }
+      }
+    });
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+</body>
+</html>
