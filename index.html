@@ -577,6 +577,46 @@
       world: true
     },
     {
+      slug: "stands-memory/",
+      icon: "stand",
+      title: "ذاكرة المدرج",
+      tag: "ذاكرة",
+      desc: "المدرج هيوريك أقسام بتلمع ورا بعض، ولكل قسم صوته. ركّز واعيد التسلسل بنفس الترتيب قبل ما المحاولات تخلص.",
+      world: true
+    },
+    {
+      slug: "pitch-puzzle/",
+      icon: "puzzle",
+      title: "بازل الملعب",
+      tag: "لغز",
+      desc: "الملعب اتقطّع بلاطات. زحلق كل بلاطة مكانها لحد ما ترجّع صورة الملعب كاملة، ٣×٣ وبعدها ٤×٤.",
+      world: true
+    },
+    {
+      slug: "tug-of-war/",
+      icon: "rope",
+      title: "شد الحبل",
+      tag: "قوة",
+      desc: "جمهورك وجمهور الخصم على طرفي الحبل. دوس بسرعة واسحب العقدة ناحيتك ٣ جولات قبل ما الخصم يشدها.",
+      world: true
+    },
+    {
+      slug: "build-stands/",
+      icon: "tower",
+      title: "ابنِ المدرج",
+      tag: "توقيت",
+      desc: "الأدوار بتعدّي بسرعة وإنت بتوقّفها فوق بعض. كل دوسة صح بتطوّل المدرج، وكل زحلقة بتضيّق الدور.",
+      world: true
+    },
+    {
+      slug: "wheres-the-ball/",
+      icon: "shell",
+      title: "فين الكورة؟",
+      tag: "تركيز",
+      desc: "الكورة بتتخبى تحت كوب، والأكواب بتتبادل مكانها بسرعة. تابع بعينك ودوس على الكوب الصح، ٥ جولات.",
+      world: true
+    },
+    {
       slug: "fahhemni-ghalat/",
       icon: "brain",
       title: "فهمني غلط",
@@ -628,7 +668,12 @@
     press: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h48v28H30L16 50V40H8z" ' + S + '/><path d="M18 22h28M18 30h18" ' + S + '/><circle cx="50" cy="50" r="5" ' + GOLD + '/></svg>',
     kick: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="12" cy="50" r="7" ' + S + '/><path d="M20 44C26 26 38 16 50 16" stroke-dasharray="6 7" ' + S + '/><path d="M50 16l-8 2M50 16l-2 8" ' + S + '/><path d="M56 26v22H42" ' + S + '/></svg>',
     offside: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M30 6v52" fill="none" stroke="#d6b256" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="7 7"/><circle cx="15" cy="24" r="6" ' + S + '/><circle cx="46" cy="42" r="6" ' + S + '/><path d="M46 24v10" ' + S + '/></svg>',
-    brain: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 14a8 8 0 00-8 8 8 8 0 00-2 15 9 9 0 0010 13h8V14z" ' + S + '/><path d="M40 14a8 8 0 018 8 8 8 0 012 15 9 9 0 01-10 13h-8V14z" ' + S + '/></svg>'
+    brain: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 14a8 8 0 00-8 8 8 8 0 00-2 15 9 9 0 0010 13h8V14z" ' + S + '/><path d="M40 14a8 8 0 018 8 8 8 0 012 15 9 9 0 01-10 13h-8V14z" ' + S + '/></svg>',
+    stand: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40h13v12H8zM25.5 40h13v12h-13zM43 40h13v12H43z" ' + S + '/><path d="M8 24h13v12H8zM25.5 24h13v12h-13zM43 24h13v12H43z" ' + S + '/><circle cx="32" cy="10" r="4.5" ' + GOLD + '/></svg>',
+    puzzle: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 8h18a5 5 0 0110 0h20v18a5 5 0 000 10v20H36a5 5 0 00-10 0H8V38a5 5 0 000-10z" ' + S + '/></svg>',
+    rope: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32c6-8 12-8 18 0s12 8 18 0 12-8 18 0" ' + S + '/><circle cx="32" cy="32" r="7" ' + GOLD + '/></svg>',
+    tower: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54h44M14 44h36M18 34h28M22 24h20M26 14h12" ' + S + '/></svg>',
+    shell: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 10h28v26a8 8 0 01-8 8h-12a8 8 0 01-8-8z" ' + S + '/><circle cx="32" cy="53" r="6" ' + GOLD + '/></svg>',
   };
   function card(g, idx){
     const a = document.createElement("a");
