@@ -7738,4 +7738,18 @@ body {
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
+
+<script>
+/* play-mode fix: exported game boots in the builder's edit mode, which mounts a
+   full-viewport #_playground-interaction-blocker that swallows every tap, click
+   and key press. Tell it the game is playing, and clear any blocker left behind. */
+(function () {
+  function play() { try { window.postMessage({ type: 'playground-set-mode', isPlaying: true }, '*'); } catch (e) {} }
+  play();
+  document.addEventListener('DOMContentLoaded', play);
+  window.addEventListener('load', play);
+  setTimeout(play, 500);
+  setTimeout(function () { var b = document.getElementById('_playground-interaction-blocker'); if (b) b.remove(); }, 1200);
+})();
+</script>
 </body></html>
