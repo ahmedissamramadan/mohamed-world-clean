@@ -181,7 +181,9 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 .top-link{font-size:12.5px;font-weight:800;color:var(--gold-soft);border:1px solid rgba(233,194,92,.34);
   background:rgba(233,194,92,.08);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .top-link:active{transform:translateY(1px)}
+.tl-short{display:none}
 @media (max-width:400px){.top-link{font-size:11.5px;padding:5px 9px}}
+@media (max-width:360px){.top-link{font-size:11.5px;padding:5px 10px}.tl-full{display:none}.tl-short{display:inline}}
 
 .footband{margin:2px 0 22px;padding:18px 16px;border-radius:20px;
   background:
@@ -223,7 +225,7 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 <header class="top">
   <a class="brand" href="#top"><img class="brand-face" src="assets/face-smile.webp" width="34" height="34" alt="" decoding="async"><span>عالم محمد</span></a>
   <span class="top-end">
-    <a class="top-link" href="matches/">جدول المباريات</a>
+    <a class="top-link" href="matches/"><span class="tl-full">جدول المباريات</span><span class="tl-short">الجدول</span></a>
     <a class="top-cta" href="#games">العب</a>
   </span>
 </header>
