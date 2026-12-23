@@ -202,7 +202,8 @@
       if (t.length < 8 || t.length > 400) continue;
       var hasScore = /\d+\s*[-–—]\s*\d+/.test(toLatin(t));
       var hasVerdict = /(كسبت|فزت|خسرت|تعادل|انتهت|نتيجة|النتيجة|نتيجتك|مبروك|حظ|خلصت|انتهى)/.test(t);
-      if (hasScore || hasVerdict) return { node: n, text: t };
+      var hasRetry = /(جرّب تاني|العب تاني|من جديد|إعادة|تاني)/.test(t);
+      if (hasScore || hasVerdict || (hasRetry && /\d/.test(toLatin(t)))) return { node: n, text: t };
     }
     return null;
   }
