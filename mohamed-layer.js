@@ -352,6 +352,7 @@
     var entry = (content.games && content.games[gameId]) || content.generic;
     if (!entry) return;
     if (content.siteUrl) window.MOHAMED_SITE_URL = content.siteUrl;
+    if (!entry.faces && content.faces) entry.faces = content.faces;
 
     injectStyle();
     buildPill(entry);
