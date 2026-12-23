@@ -194,14 +194,14 @@
   var lastResultKey = '';
 
   function candidateText() {
-    var nodes = document.querySelectorAll('[id*="final"],[class*="final"],[class*="overlay"],[class*="result"]');
+    var nodes = document.querySelectorAll('[id*="final"],[class*="final"],[class*="overlay"],[class*="result"],[id*="end"],[class*="end"],[id*="over"],[class*="over"]');
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
       if (!isVisible(n)) continue;
       var t = (n.innerText || '').trim();
       if (t.length < 8 || t.length > 400) continue;
       var hasScore = /\d+\s*[-–—]\s*\d+/.test(toLatin(t));
-      var hasVerdict = /(كسبت|فزت|خسرت|تعادل|انتهت|النتيجة|نتيجتك|مبروك|حظ)/.test(t);
+      var hasVerdict = /(كسبت|فزت|خسرت|تعادل|انتهت|نتيجة|النتيجة|نتيجتك|مبروك|حظ|خلصت|انتهى)/.test(t);
       if (hasScore || hasVerdict) return { node: n, text: t };
     }
     return null;
