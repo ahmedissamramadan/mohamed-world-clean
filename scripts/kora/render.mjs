@@ -44,10 +44,20 @@ const statusAr = (s) => ({
   scheduled: 'لم تبدأ', live: 'جارية', finished: 'خلصت', postponed: 'مؤجلة', canceled: 'ملغية', cancelled: 'ملغية',
 }[s] || '');
 
+function formatTime(timeLocal) {
+  const match = /^(\d{2}):(\d{2})$/.exec(timeLocal || '');
+  if (!match) return timeLocal || '';
+  const hour24 = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour24 > 23 || minute > 59) return timeLocal;
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${match[2]} ${hour24 < 12 ? 'ص' : 'م'}`;
+}
+
 function timeHtml(m) {
-  if (m.status === 'finished' && m.score) return `<span class="score">${m.score.home} - ${m.score.away}</span>`;
+  if (m.status === 'finished' && m.score) return `<span class="result"><span class="score">${m.score.home} - ${m.score.away}</span><span class="kick">${esc(formatTime(m.time_local))}</span></span>`;
   if (m.status === 'live' && m.score) return `<span class="score live">${m.score.home} - ${m.score.away}</span>`;
-  return `<span class="kick">${esc(m.time_local)}</span>`;
+  return `<span class="kick">${esc(formatTime(m.time_local))}</span>`;
 }
 
 function teamHtml(name, latin, known) {
@@ -88,6 +98,8 @@ nav.top-nav a:hover{color:var(--fg)}
 .kick{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--fg)}
 .score{font-variant-numeric:tabular-nums;font-weight:900;font-size:16px;color:var(--gold)}
 .score.live{color:var(--red);animation:pulse 1.6s infinite}
+.result{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.result .kick{font-size:11px;white-space:nowrap;color:var(--dim)}
 @keyframes pulse{50%{opacity:.45}}
 .teams{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:15px;font-weight:600;min-width:0}
 .teams .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
@@ -132,6 +144,7 @@ footer p{margin:0 0 8px}
 .crumb a{color:var(--gold)}
 @media(max-width:520px){
  .m{grid-template-columns:54px 1fr;row-gap:6px;padding:12px 12px}
+ .kick{font-size:13px;white-space:nowrap}
  .mmeta{grid-column:1 / -1;text-align:right;white-space:normal;padding-top:2px}
  .teams .t{max-width:100%}
  .teams{gap:6px}
@@ -182,7 +195,7 @@ function footer(ctx, up = './') {
 <p><b>كورة محمد</b> صفحة متابعة كورة جوه مشروع عالم محمد.</p>
 <p>الصفحة دي مش رسمية ومش تابعة لأي نادي أو اتحاد أو رابطة أو قناة. أسماء الأندية والبطولات ملك أصحابها، وبنستخدمها للتعريف بس.</p>
 <p>المصدر: <a href="https://openfootapi.com" rel="nofollow noopener" target="_blank">OpenFoot API</a>. المواعيد بتوقيت القاهرة. أي خطأ في موعد أو قناة، ده مصدر البيانات مش جدول رسمي.</p>
-<p><a href="${up}feed.xml">اشترك في RSS</a> عشان يوصلك جدول اليوم أول ما يتحدث.</p>
+<p><a href="${up}feed.xml">رابط RSS</a></p>
 </div></footer></body></html>`;
 }
 
@@ -288,8 +301,8 @@ ${past.length ? `<section class="sec"><h2>آخر النتايج</h2><div class="
 <section class="sec">
 <div class="cta">
 <h2>عايز الجدول يوصلك لوحده؟</h2>
-<p>اشترك في RSS بالمتصفح أو بأي تطبيق قراءة، وهيوصلك جدول اليوم أول ما يتحدث. مش محتاج حساب ولا تسجيل.</p>
-<a class="btn" href="${up}feed.xml">اشترك في RSS</a>
+<p>الرابط ده ملف RSS، انسخه وحطه في تطبيق قراءة RSS.</p>
+<a class="btn" href="${up}feed.xml">رابط RSS</a>
 <a class="btn ghost" href="${up}league/egyptian-premier-league/">الدوري المصري</a>
 </div>
 </section>
@@ -373,7 +386,7 @@ function renderMatch(ctx, m) {
   const up = '../../';
   const comp = ctx.config.competitions.find((c) => c.slug === m.comp_slug);
   const title = `${m.home} × ${m.away} · ${m.comp_ar} ${m.round} | الموعد والقناة`.replace(/\s+/g, ' ');
-  const desc = `ماتش ${m.home} و${m.away} في ${m.comp_ar} ${m.round}: ${arDate(m.date_key)} الساعة ${m.time_local} بتوقيت القاهرة${comp?.channel ? `، على ${comp.channel.name}` : ''}.`;
+  const desc = `ماتش ${m.home} و${m.away} في ${m.comp_ar} ${m.round}: ${arDate(m.date_key)} الساعة ${formatTime(m.time_local)} بتوقيت القاهرة${comp?.channel ? `، على ${comp.channel.name}` : ''}.`;
   const canonical = `${s.base_url}${s.section_path}/match/${m.slug}/`;
   const jsonld = [{
     '@context': 'https://schema.org',
@@ -416,7 +429,7 @@ ${nav(ctx, up)}
 <div class="crumb"><a href="${up}">جدول المباريات</a> › <a href="${up}league/${m.comp_slug}/">${esc(m.comp_ar)}</a> › ${esc(m.home)} × ${esc(m.away)}</div>
 <div class="hero">
 <h1>${esc(m.home)} <span style="color:var(--gold)">×</span> ${esc(m.away)}</h1>
-<p>${esc(m.comp_ar)}${m.round ? ` · ${esc(roundAr(m.round))}` : ''} · ${esc(arDate(m.date_key))} الساعة ${esc(m.time_local)} بتوقيت القاهرة</p>
+<p>${esc(m.comp_ar)}${m.round ? ` · ${esc(roundAr(m.round))}` : ''} · ${esc(arDate(m.date_key))} الساعة ${esc(formatTime(m.time_local))} بتوقيت القاهرة</p>
 <div class="meta">
 ${m.status === 'finished' && m.score ? `<span class="pill">النتيجة: ${m.score.home} - ${m.score.away}</span>` : `<span class="pill">${esc(statusAr(m.status))}</span>`}
 ${comp?.channel ? `<span class="pill">القناة في مصر: ${esc(comp.channel.name)}</span>` : ''}
@@ -528,7 +541,7 @@ export async function renderSite(ctx, { outDir }) {
   } else {
     for (const m of todayMatches) {
       const ch = (ctx.config.competitions.find((c) => c.slug === m.comp_slug) || {}).channel;
-      digestLines.push(`${m.time_local} ${m.home} × ${m.away} (${m.comp_ar})${ch ? ' · ' + ch.name : ''}`);
+      digestLines.push(`${formatTime(m.time_local)} ${m.home} × ${m.away} (${m.comp_ar})${ch ? ' · ' + ch.name : ''}`);
     }
     digestLines.push('', 'الجدول كامل: ' + `${s.base_url}${s.section_path}/`);
   }
@@ -553,7 +566,7 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>
     <link>${s.base_url}${s.section_path}/#${key}</link>
     <guid isPermaLink="false">${s.base_url}${s.section_path}/#${key}</guid>
     <pubDate>${new Date(`${key}T05:00:00+02:00`).toUTCString()}</pubDate>
-    <description>${esc(ms.map((m) => `${m.time_local} ${m.home} × ${m.away} · ${m.comp_ar}`).join('\n'))}</description>
+    <description>${esc(ms.map((m) => `${formatTime(m.time_local)} ${m.home} × ${m.away} · ${m.comp_ar}`).join('\n'))}</description>
   </item>`).join('');
   write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
