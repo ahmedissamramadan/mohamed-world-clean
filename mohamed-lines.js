@@ -3,15 +3,15 @@ window.MOHAMED_LINES = {
   "version": 1,
   "siteUrl": "https://ahmedissamramadan.github.io/mohamed-world-clean/",
   "faces": {
-    "idle": "face-smile.webp",
-    "goal": "face-laugh.webp",
-    "win": "face-laugh.webp",
-    "win_big": "face-laugh.webp",
-    "draw": "face-surprised.webp",
-    "conceded": "face-thinking.webp",
-    "loss": "face-thinking.webp",
-    "loss_big": "face-thinking.webp",
-    "done": "face-smile.webp"
+    "idle": "assets/face-smile.webp",
+    "goal": "assets/face-laugh.webp",
+    "win": "assets/face-laugh.webp",
+    "win_big": "assets/face-laugh.webp",
+    "draw": "assets/face-surprised.webp",
+    "conceded": "assets/face-thinking.webp",
+    "loss": "assets/face-thinking.webp",
+    "loss_big": "assets/face-thinking.webp",
+    "done": "assets/face-smile.webp"
   },
   "games": {
     "penalty-shootout": {
