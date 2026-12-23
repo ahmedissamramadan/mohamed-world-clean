@@ -16,7 +16,7 @@
 
   var MOHAMED_LAYER = {
     enabled: true,              // ← المفتاح الوحيد
-    content: 'mohamed-lines.json',
+    content: 'mohamed-lines.js',
     pillVisibleMs: 6000
   };
 
@@ -31,10 +31,9 @@
 
   function guessGame() {
     var parts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+    if (parts.length && /\.html?$/i.test(parts[parts.length - 1])) parts.pop();
     if (!parts.length) return 'home';
-    var last = parts[parts.length - 1];
-    if (/\.html?$/i.test(last)) return 'home';
-    return last;
+    return parts[parts.length - 1];
   }
 
   // ── أدوات صغيرة ────────────────────────────────────────────────
@@ -371,17 +370,22 @@
 
   function fail() { /* fail closed */ }
 
+  function loadContent(done) {
+    var s = document.createElement('script');
+    s.src = base + MOHAMED_LAYER.content;
+    s.onload = function () { done(window.MOHAMED_LINES || null); };
+    s.onerror = function () { done(null); };
+    document.head.appendChild(s);
+  }
+
   try {
-    fetch(base + MOHAMED_LAYER.content, { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (c) {
-        if (!c) return fail();
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', function () { boot(c); });
-        } else {
-          boot(c);
-        }
-      })
-      .catch(fail);
+    loadContent(function (content) {
+      if (!content) return fail();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { boot(content); });
+      } else {
+        boot(content);
+      }
+    });
   } catch (e) { fail(); }
 })();
