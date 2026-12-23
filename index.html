@@ -176,6 +176,42 @@ footer p{font-size:12.5px;color:#8f8a86}
 footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
+/* football band + header link */
+.top-end{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.top-link{font-size:12.5px;font-weight:800;color:var(--gold-soft);border:1px solid rgba(233,194,92,.34);
+  background:rgba(233,194,92,.08);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.top-link:active{transform:translateY(1px)}
+@media (max-width:400px){.top-link{font-size:11.5px;padding:5px 9px}}
+
+.footband{margin:2px 0 22px;padding:18px 16px;border-radius:20px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(200,16,46,.30), transparent 58%),
+    linear-gradient(180deg,#12121a,#0a0a10);
+  border:1px solid rgba(233,194,92,.24);box-shadow:0 18px 34px rgba(0,0,0,.35)}
+.footband-in{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.fb-ico{width:58px;height:58px;flex:0 0 auto;border-radius:16px;display:grid;place-items:center;margin-top:2px;
+  background:linear-gradient(160deg,#f8f2e7,#e5dac6);border:1px solid rgba(233,194,92,.5);
+  box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.75)}
+.fb-ico svg{width:36px;height:36px;display:block}
+.fb-txt{flex:1 1 240px;min-width:0}
+.fb-kick{display:inline-block;font-size:11.5px;font-weight:700;color:var(--gold-soft);
+  border:1px solid rgba(233,194,92,.34);border-radius:999px;padding:3px 10px;
+  background:rgba(233,194,92,.08);margin-bottom:8px}
+.footband h2{font-size:20px;margin:0 0 5px}
+.footband p{font-size:13px;color:#c8c1bb;max-width:48ch}
+.fb-cta{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15.5px;font-weight:800;color:#16090c;background:linear-gradient(135deg,var(--gold-soft),var(--gold));
+  padding:12px 24px;border-radius:14px;box-shadow:0 10px 24px rgba(233,194,92,.22)}
+.fb-cta:active{transform:translateY(1px)}
+@media (max-width:640px){
+  .footband{padding:16px 14px;border-radius:18px}
+  .fb-ico{width:48px;height:48px;border-radius:13px}
+  .fb-ico svg{width:30px;height:30px}
+  .footband-in{gap:11px 12px}
+  .fb-txt{flex:1 1 150px}
+  .footband h2{font-size:19px}
+  .fb-cta{width:100%;padding:13px 20px;font-size:16px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .game{transition:none}
@@ -186,7 +222,10 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
 
 <header class="top">
   <a class="brand" href="#top"><img class="brand-face" src="assets/face-smile.webp" width="34" height="34" alt="" decoding="async"><span>عالم محمد</span></a>
-  <a class="top-cta" href="#games">العب</a>
+  <span class="top-end">
+    <a class="top-link" href="matches/">جدول المباريات</a>
+    <a class="top-cta" href="#games">العب</a>
+  </span>
 </header>
 
 <section class="hero">
@@ -528,6 +567,18 @@ footer .note{font-size:11.5px;color:#6f6a67;margin-top:7px}
       </a>
       </div>
     </section>
+  </section>
+
+  <section class="footband" id="fixtures" aria-labelledby="fixtures-h">
+    <div class="footband-in">
+      <span class="fb-ico" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="31" r="21" fill="none" stroke="#9a7420" stroke-width="4.2"/><path d="M32 21.5l9.2 6.7-3.5 10.8H26.3L22.8 28.2z" fill="none" stroke="#9a7420" stroke-width="4.2" stroke-linejoin="round"/><path d="M32 21.5V10.5M41.2 28.2l10.4-3.4M37.7 39l7.2 8.2M26.3 39l-7.2 8.2M22.8 28.2L12.4 24.8" fill="none" stroke="#9a7420" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+      <div class="fb-txt">
+        <span class="fb-kick">باب تاني في عالم محمد</span>
+        <h2 id="fixtures-h">جدول المباريات</h2>
+        <p>مين هيلعب مع مين، وإمتى، وعلى أي قناة في مصر. الدوريات المصرية والإنجليزية والإسبانية والإيطالية والألمانية والفرنسية وأبطال أوروبا، وكل المواعيد بتوقيت القاهرة.</p>
+      </div>
+      <a class="fb-cta" href="matches/">افتح الجدول <span aria-hidden="true">←</span></a>
+    </div>
   </section>
 
   <div class="share">
