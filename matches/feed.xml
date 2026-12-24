@@ -6,19 +6,10 @@
 <description>جدول مباريات الأسبوع بتوقيت القاهرة، من عالم محمد.</description>
 <language>ar-eg</language>
 <atom:link href="https://ahmedissamramadan.github.io/mohamed-world-clean/matches/feed.xml" rel="self" type="application/rss+xml"/>
-<lastBuildDate>Wed, 23 Dec 2026 17:30:31 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 10:25:05 GMT</lastBuildDate>
 
   <item>
-    <title>ماتشات النهاردة (الأربعاء 23 ديسمبر)</title>
-    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-23</link>
-    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-23</guid>
-    <pubDate>Wed, 23 Dec 2026 03:00:00 GMT</pubDate>
-    <description>5:00 م المصري × الجونة · الدوري المصري
-8:00 م سموحة × بيراميدز · الدوري المصري
-8:00 م الزمالك × طلائع الجيش · الدوري المصري</description>
-  </item>
-  <item>
-    <title>ماتشات بكرة (الخميس 24 ديسمبر)</title>
+    <title>ماتشات النهاردة (الخميس 24 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-24</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-24</guid>
     <pubDate>Thu, 24 Dec 2026 03:00:00 GMT</pubDate>
@@ -81,6 +72,15 @@
 9:30 م فولهام × أرسنال · الدوري الإنجليزي
 9:30 م مانشستر يونايتد × سندرلاند · الدوري الإنجليزي
 9:30 م نيوكاسل يونايتد × نوتنجهام فورست · الدوري الإنجليزي</description>
+  </item>
+  <item>
+    <title>ماتشات الخميس 31 ديسمبر (الخميس 31 ديسمبر)</title>
+    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</link>
+    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</guid>
+    <pubDate>Thu, 31 Dec 2026 03:00:00 GMT</pubDate>
+    <description>3:10 م الاتفاق × Al-Fayha · دوري روشن السعودي
+5:10 م الخلود × الحزم · دوري روشن السعودي
+7:00 م الاتحاد × Al-Taawoun · دوري روشن السعودي</description>
   </item>
 </channel>
 </rss>
