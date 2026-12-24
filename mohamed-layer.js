@@ -221,7 +221,41 @@
     return null;
   }
 
-  function band(scores, text) {
+  // ── تقييم اللعبة من الرقم اللي هي بتعرضه ────────────────────────
+  // اللعبة اللي نتيجتها في عنصر معروف بتقول عليه في mohamed-lines.js:
+  // rating: { sel, max } أو { sel, totalSel } أو { sel, pct }.
+  // لو مفيش رقم مقروء، بنسيبها على done. مفيش تخمين.
+  function firstNumber(text) {
+    var m = toLatin(text).match(/\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : null;
+  }
+
+  function ratingPct(spec) {
+    if (!spec || !spec.sel) return null;
+    var node = document.querySelector(spec.sel);
+    if (!node || !isVisible(node)) return null;
+    var raw = toLatin(node.innerText || '');
+    var got = null, total = null;
+    if (spec.totalSel) {
+      var totalNode = document.querySelector(spec.totalSel);
+      got = firstNumber(raw);
+      total = totalNode ? firstNumber(totalNode.innerText || '') : null;
+    } else {
+      var pair = raw.match(/(\d+(?:\.\d+)?)\s*(?:\/|من)\s*(\d+(?:\.\d+)?)/);
+      if (pair) {
+        got = Number(pair[1]);
+        total = Number(pair[2]);
+      } else {
+        var pc = raw.match(/(\d+(?:\.\d+)?)\s*[%٪]/);
+        if (pc) { got = Number(pc[1]); total = 100; }
+        else { got = firstNumber(raw); total = spec.max; }
+      }
+    }
+    if (got === null || !total || total <= 0) return null;
+    return Math.max(0, Math.min(1, got / total));
+  }
+
+  function band(scores, text, entry) {
     if (scores) {
       var d = scores.me - scores.opp;
       if (d >= 3) return 'win_big';
@@ -232,6 +266,8 @@
     }
     if (/كسبت|فزت|مبروك/.test(text)) return 'win';
     if (/خسرت|حظ/.test(text)) return 'loss';
+    var pct = ratingPct(entry && entry.rating);
+    if (pct !== null) return pct >= 0.6 ? 'win' : 'loss';
     return 'done';
   }
 
@@ -249,7 +285,7 @@
     lastResultKey = key;
 
     var scores = parseScore(text);
-    var b = band(scores, text);
+    var b = band(scores, text, entry);
     var pool = (entry.bands && entry.bands[b]) || (entry.bands && entry.bands.done) || null;
     var item = pick(pool, memory, 'b:' + b);
     if (!item) return;
