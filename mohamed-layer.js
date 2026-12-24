@@ -210,6 +210,7 @@
     var nodes = document.querySelectorAll('[id*="final"],[class*="final"],[class*="overlay"],[class*="result"],[id*="end"],[class*="end"],[id*="over"],[class*="over"]');
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
+      if (n.closest && n.closest('.mhl-result,.mhl-pill')) continue; // صندوق محمد نفسه مش نتيجة اللعبة
       if (!isVisible(n)) continue;
       var t = (n.innerText || '').trim();
       if (t.length < 8 || t.length > 400) continue;
