@@ -196,6 +196,18 @@
   }
 
   // ── شاشة النتيجة ───────────────────────────────────────────────
+  // isVisible بتشوف العنصر نفسه. بعض الألعاب بتخفي الشاشة بـ opacity على الأب،
+  // فبنشوف كمان الأب بـ checkVisibility قبل ما نصدّق أي رقم.
+  function isShown(node) {
+    if (!node) return false;
+    if (typeof node.checkVisibility === 'function') {
+      try {
+        if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) return false;
+      } catch (e) { /* لو المتصفح مش فاهم الخيارات، نكمل بالفحص القديم */ }
+    }
+    return isVisible(node);
+  }
+
   function isVisible(node) {
     if (!node || !node.getBoundingClientRect) return false;
     var r = node.getBoundingClientRect();
@@ -219,7 +231,8 @@
       var spec = entry && entry.rating;
       if (spec && spec.sel) {
         var scoreEl = document.querySelector(spec.sel);
-        var scoreTxt = scoreEl ? (scoreEl.innerText || '').trim() : '';
+        if (!scoreEl || !isShown(scoreEl)) continue;
+        var scoreTxt = (scoreEl.innerText || '').trim();
         if (scoreTxt && t.indexOf(scoreTxt) === -1) continue;
       }
       var hasScore = /\d+\s*[-–—]\s*\d+/.test(toLatin(t));
@@ -242,7 +255,7 @@
   function ratingPct(spec) {
     if (!spec || !spec.sel) return null;
     var node = document.querySelector(spec.sel);
-    if (!node || !isVisible(node)) return null;
+    if (!node || !isShown(node)) return null;
     var raw = toLatin(node.innerText || '');
     var got = null, total = null;
     if (spec.totalSel) {
