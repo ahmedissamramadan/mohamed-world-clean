@@ -206,7 +206,7 @@
 
   var lastResultKey = '';
 
-  function candidateText() {
+  function candidateText(entry) {
     var nodes = document.querySelectorAll('[id*="final"],[class*="final"],[class*="overlay"],[class*="result"],[id*="end"],[class*="end"],[id*="over"],[class*="over"]');
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
@@ -214,6 +214,14 @@
       if (!isVisible(n)) continue;
       var t = (n.innerText || '').trim();
       if (t.length < 8 || t.length > 400) continue;
+      // لو اللعبة بتعلن رقم نتيجتها، الرقم لازم يبان جوه النص ده.
+      // بيمنع إن شاشة الشرح اللي فيها كلمة «نتيجة» تتقرا على إنها نهاية اللعب.
+      var spec = entry && entry.rating;
+      if (spec && spec.sel) {
+        var scoreEl = document.querySelector(spec.sel);
+        var scoreTxt = scoreEl ? (scoreEl.innerText || '').trim() : '';
+        if (scoreTxt && t.indexOf(scoreTxt) === -1) continue;
+      }
       var hasScore = /\d+\s*[-–—]\s*\d+/.test(toLatin(t));
       var hasVerdict = /(كسبت|فزت|خسرت|تعادل|انتهت|نتيجة|النتيجة|نتيجتك|مبروك|حظ|خلصت|انتهى)/.test(t);
       var hasRetry = /(جرّب تاني|العب تاني|من جديد|إعادة|تاني)/.test(t);
@@ -392,7 +400,7 @@
       scheduled = false;
       try {
         checkLive();
-        var found = candidateText();
+        var found = candidateText(ui && ui.entry);
         if (found) {
           showResult(found.node, found.text);
         } else if (lastResultKey) {
