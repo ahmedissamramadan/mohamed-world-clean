@@ -6,19 +6,10 @@
 <description>جدول مباريات الأسبوع بتوقيت القاهرة، من عالم محمد.</description>
 <language>ar-eg</language>
 <atom:link href="https://ahmedissamramadan.github.io/mohamed-world-clean/matches/feed.xml" rel="self" type="application/rss+xml"/>
-<lastBuildDate>Thu, 24 Dec 2026 10:25:05 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 10:33:43 GMT</lastBuildDate>
 
   <item>
-    <title>ماتشات النهاردة (الخميس 24 ديسمبر)</title>
-    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-24</link>
-    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-24</guid>
-    <pubDate>Thu, 24 Dec 2026 03:00:00 GMT</pubDate>
-    <description>5:00 م الاتحاد السكندري × زد · الدوري المصري
-8:00 م سيراميكا كليوباترا × الأهلي · الدوري المصري
-8:00 م بتروجت × مودرن سبورت · الدوري المصري</description>
-  </item>
-  <item>
-    <title>ماتشات السبت 26 ديسمبر (السبت 26 ديسمبر)</title>
+    <title>ماتشات بكرة (السبت 26 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-26</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-26</guid>
     <pubDate>Sat, 26 Dec 2026 03:00:00 GMT</pubDate>
@@ -46,17 +37,17 @@
     <pubDate>Mon, 28 Dec 2026 03:00:00 GMT</pubDate>
     <description>5:00 م المقاولون العرب × أبوقير للأسمدة · الدوري المصري
 5:00 م الجونة × غزل المحلة · الدوري المصري
-8:00 م الأهلي × الاتحاد السكندري · الدوري المصري
-8:00 م القناة × بتروجت · الدوري المصري</description>
+8:00 م الأهلي × الاتحاد السكندري · الدوري المصري</description>
   </item>
   <item>
     <title>ماتشات الثلاثاء 29 ديسمبر (الثلاثاء 29 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-29</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-29</guid>
     <pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate>
-    <description>5:00 م طلائع الجيش × سيراميكا كليوباترا · الدوري المصري
+    <description>5:00 م القناة × بتروجت · الدوري المصري
 5:00 م وادي دجلة × بترول أسيوط · الدوري المصري
 8:00 م مودرن سبورت × المصري · الدوري المصري
+8:00 م طلائع الجيش × سيراميكا كليوباترا · الدوري المصري
 8:00 م زد × سموحة · الدوري المصري
 9:30 م هال سيتي × ليدز يونايتد · الدوري الإنجليزي
 9:30 م توتنهام × برايتون · الدوري الإنجليزي
@@ -81,6 +72,16 @@
     <description>3:10 م الاتفاق × Al-Fayha · دوري روشن السعودي
 5:10 م الخلود × الحزم · دوري روشن السعودي
 7:00 م الاتحاد × Al-Taawoun · دوري روشن السعودي</description>
+  </item>
+  <item>
+    <title>ماتشات الجمعة 1 يناير (الجمعة 1 يناير)</title>
+    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</link>
+    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</guid>
+    <pubDate>Fri, 01 Jan 2027 03:00:00 GMT</pubDate>
+    <description>2:50 م أبها × الفتح · دوري روشن السعودي
+4:00 م نيوم × الأهلي السعودي · دوري روشن السعودي
+6:30 م النصر × الهلال · دوري روشن السعودي
+10:00 م ليدز يونايتد × إيفرتون · الدوري الإنجليزي</description>
   </item>
 </channel>
 </rss>
