@@ -1,0 +1,1357 @@
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>بوابات استاد محمد</title>
+  <style>
+    :root {
+      --navy-deep: #070d1f;
+      --navy-bg: #0b132b;
+      --navy-card: #1c2541;
+      --navy-mid: #273459;
+      --gold: #ffd166;
+      --gold-deep: #f4a261;
+      --ink: #060914;
+      --cream: #fff9eb;
+      --green: #2ec4b6;
+      --green-bright: #34d399;
+      --amber: #ffb703;
+      --red: #ff3b5c;
+      --red-dark: #b91c1c;
+      --font-ar: 'Cairo', 'Tajawal', 'DejaVu Sans', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--navy-deep);
+      color: var(--cream);
+      font-family: var(--font-ar);
+      direction: rtl;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 10px;
+      gap: 7px;
+      position: relative;
+    }
+
+    /* Desktop/landscape adaptive shell so 1280x720 fits comfortably without scrolling */
+    @media (min-width: 700px) and (max-height: 780px) {
+      .shell {
+        max-width: 780px;
+        padding: 10px 16px 12px;
+        gap: 8px;
+      }
+      .gates-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+      .mohamed-bar {
+        min-height: 70px !important;
+      }
+    }
+
+    /* Chunky comic panel helper */
+    .comic-box {
+      background: var(--navy-card);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    /* Top HUD */
+    .hud-top {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr 0.85fr auto;
+      gap: 6px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      background: var(--navy-card);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 50px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      line-height: 1.1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .safety-bar-track {
+      width: 100%;
+      height: 11px;
+      background: #090f22;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .safety-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green), var(--green-bright));
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .safety-bar-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, var(--amber));
+    }
+
+    .safety-bar-fill.danger {
+      background: linear-gradient(90deg, var(--red-dark), var(--red));
+    }
+
+    .pool-pill {
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, #25335c, #17213d);
+    }
+
+    .pool-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mute-btn {
+      width: 48px;
+      min-width: 48px;
+      height: 50px;
+      background: var(--navy-mid);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 3px 0 var(--ink);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.08s ease;
+    }
+
+    .mute-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Mohamed Commentator Header */
+    .mohamed-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: linear-gradient(135deg, #1b284d 0%, #101935 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+      flex-shrink: 0;
+      min-height: 74px;
+      position: relative;
+    }
+
+    .mohamed-bar.panic-flash {
+      animation: bar-flash 0.45s ease-in-out 2;
+    }
+
+    @keyframes bar-flash {
+      0%, 100% { background: linear-gradient(135deg, #1b284d 0%, #101935 100%); }
+      50% { background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%); }
+    }
+
+    .mohamed-avatar-wrap {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 50% 35%, #ffd166, #f4a261);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .mohamed-avatar-wrap svg {
+      width: 58px;
+      height: 58px;
+      display: block;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      position: relative;
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 6px 10px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 0 7px 11px;
+      border-style: solid;
+      border-color: transparent transparent transparent var(--ink);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      right: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 5px 0 5px 8px;
+      border-style: solid;
+      border-color: transparent transparent transparent var(--cream);
+    }
+
+    .mohamed-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #b45309;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .mohamed-line {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0b132b;
+      line-height: 1.28;
+    }
+
+    /* Emergency Targeting Banner (only shown when emergency mode is active) */
+    .emergency-banner {
+      display: none;
+      background: linear-gradient(90deg, #f59e0b, #ffd166);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 3px 0 var(--ink);
+      flex-shrink: 0;
+      animation: pulse-gold 0.8s ease-in-out infinite;
+    }
+
+    .emergency-banner.active {
+      display: block;
+    }
+
+    /* Pre-wave hardest-hit gates warning banner (shown during prep countdown) */
+    .wave-warning-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #b45309 0%, #f59e0b 50%, #b45309 100%);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 3px 0 var(--ink);
+      flex-shrink: 0;
+    }
+
+    .wave-warning-banner.active {
+      display: flex;
+    }
+
+    .wave-warning-banner svg {
+      flex-shrink: 0;
+    }
+
+    .wave-warning-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @keyframes pulse-gold {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    /* Gates 2x3 Grid */
+    .gates-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .gate-card {
+      background: linear-gradient(180deg, #212e52 0%, #151e38 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+    }
+
+    .gate-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--ink), 0 4px 0 var(--ink);
+    }
+
+    .gate-card.closed {
+      background: linear-gradient(180deg, #1b1f30 0%, #111421 100%);
+      border-color: #475569;
+    }
+
+    .gate-card.emergency-target {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.7), 0 4px 0 var(--ink);
+      animation: pulse-gold 0.7s ease-in-out infinite;
+    }
+
+    .gate-card.crush-shake {
+      animation: card-crush 0.55s ease-in-out;
+      border-color: var(--red) !important;
+      background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%) !important;
+    }
+
+    @keyframes card-crush {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-6px) rotate(-1.5deg); }
+      30% { transform: translateX(6px) rotate(1.5deg); }
+      45% { transform: translateX(-5px) rotate(-1deg); }
+      60% { transform: translateX(5px) rotate(1deg); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .gate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .gate-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .gate-badge-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gate-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--cream);
+      white-space: nowrap;
+    }
+
+    #app.hidden {
+      display: none;
+    }
+
+    .toggle-gate-btn {
+      min-height: 34px;
+      min-width: 60px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-ar);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 0.08s ease;
+    }
+
+    .toggle-gate-btn.open {
+      background: #10b981;
+      color: var(--ink);
+    }
+
+    .toggle-gate-btn.closed {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .toggle-gate-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Queue + Next Wave Preview Row */
+    .gate-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: rgba(7, 13, 31, 0.55);
+      border: 2px solid rgba(6, 9, 20, 0.8);
+      border-radius: 10px;
+      padding: 4px 7px;
+    }
+
+    .queue-info {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .queue-num {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .next-wave-tag {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .next-wave-tag.heavy {
+      background: var(--gold);
+      color: var(--ink);
+      animation: tag-bob 1.2s ease-in-out infinite;
+    }
+
+    .next-wave-tag.normal {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .next-wave-tag.redirected {
+      background: #64748b;
+      color: #f8fafc;
+    }
+
+    @keyframes tag-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    /* Pressure Bar */
+    .pressure-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pressure-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .pressure-pct {
+      font-weight: 900;
+    }
+
+    .pressure-track {
+      width: 100%;
+      height: 12px;
+      background: #070d1f;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pressure-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green-bright);
+      transition: width 0.12s linear, background-color 0.2s ease;
+    }
+
+    .pressure-fill.amber {
+      background: var(--amber);
+    }
+
+    .pressure-fill.red {
+      background: var(--red);
+    }
+
+    /* Steward Controls inside each card (44x44px tap targets) */
+    .steward-controls {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 3px solid var(--ink);
+      font-family: var(--font-ar);
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.06s ease;
+      padding: 0;
+    }
+
+    .step-btn.plus {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .step-btn.minus {
+      background: #334155;
+      color: var(--cream);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .step-btn:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .steward-readout {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+
+    .steward-count {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .steward-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    /* Bottom Action Bar */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      min-height: 52px;
+      border-radius: 15px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      font-family: var(--font-ar);
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      transition: transform 0.08s ease;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .action-btn.emergency {
+      background: linear-gradient(180deg, #ff5d73, #e11d48);
+      color: #fff;
+    }
+
+    .action-btn.emergency.armed {
+      background: linear-gradient(180deg, #ffd166, #f59e0b);
+      color: var(--ink);
+    }
+
+    .action-btn.emergency:disabled {
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .action-btn.wave-btn {
+      background: linear-gradient(180deg, #ffd166, #f4a261);
+      color: var(--ink);
+    }
+
+    .action-btn.wave-btn.active-wave {
+      background: linear-gradient(180deg, #1e3a5f, #132542);
+      color: var(--gold);
+      cursor: default;
+    }
+
+    /* Screens: Title & Final Summary (NO invisible blocking overlays: display:none when inactive) */
+    .screen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(7, 13, 31, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .screen-modal.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: linear-gradient(180deg, #1c2541 0%, #0f172e 100%);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--ink), 0 0 32px rgba(255, 209, 102, 0.18);
+      padding: 18px 16px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-badge {
+      background: var(--gold);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 3px 0 var(--ink);
+      line-height: 1.2;
+    }
+
+    .title-hero-svg {
+      width: 112px;
+      height: 112px;
+      background: radial-gradient(circle at 50% 40%, #ffd166, #f4a261);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .title-hero-svg svg {
+      width: 106px;
+      height: 106px;
+    }
+
+    .title-desc {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .rules-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .rule-chip {
+      background: rgba(7, 13, 31, 0.65);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.25;
+    }
+
+    .rule-chip span {
+      display: block;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 56px;
+      background: linear-gradient(180deg, #ffd166, #f4a261);
+      color: var(--ink);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 5px 0 var(--ink);
+      font-family: var(--font-ar);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .primary-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Final Screen Stars & Advice */
+    .stars-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin: 2px 0;
+    }
+
+    .star-svg {
+      width: 48px;
+      height: 48px;
+      filter: drop-shadow(0 3px 0 var(--ink));
+    }
+
+    .final-safety-big {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 4px 0 var(--ink);
+      line-height: 1;
+    }
+
+    .final-stats-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .final-stat {
+      background: rgba(7, 13, 31, 0.65);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .final-stat strong {
+      display: block;
+      font-size: 18px;
+      color: var(--cream);
+      margin-top: 2px;
+    }
+
+    .advice-box {
+      width: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.4;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas" width="1600" height="741" tabindex="0" style="outline: none;"></canvas>
+
+  <div id="app" class="hidden">
+    <main class="shell" aria-label="لوحة تشغيل بوابات استاد محمد">
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <div class="hud-pill">
+          <div class="hud-label">
+            <span>الأمان</span>
+            <span id="safety-text" class="hud-value">١٠٠٪</span>
+          </div>
+          <div class="safety-bar-track" aria-label="مؤشر الأمان">
+            <div id="safety-fill" class="safety-bar-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="hud-pill" style="text-align:center;">
+          <div class="hud-label" style="justify-content:center;">الموجة</div>
+          <div id="wave-text" class="hud-value">١ من ٥</div>
+        </div>
+
+        <div class="hud-pill pool-pill">
+          <div class="hud-label" style="justify-content:center;">منظمين متاحين</div>
+          <div class="pool-num">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7" r="4.5" fill="#ffd166" stroke="#060914" stroke-width="2.2"></circle>
+              <path d="M4 21c0-4.5 3.5-7.5 8-7.5s8 3 8 7.5z" fill="#34d399" stroke="#060914" stroke-width="2.2"></path>
+            </svg>
+            <span id="pool-text">٢٠</span>
+          </div>
+        </div>
+
+        <button id="mute-btn" class="mute-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+          <svg id="mute-icon-on" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#ffd166" stroke="#060914"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#ffd166"></path>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4" stroke="#ffd166"></path>
+          </svg>
+          <svg id="mute-icon-off" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#94a3b8" stroke="#060914"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15" stroke="#ff3b5c"></line>
+            <line x1="16" y1="9" x2="22" y2="15" stroke="#ff3b5c"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Mohamed Commentator Strip -->
+      <section id="mohamed-bar" class="mohamed-bar" aria-live="polite">
+        <div id="mohamed-avatar" class="mohamed-avatar-wrap">
+    <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Shoulders / Navy Broadcast Blazer -->
+      <path d="M12 90 C14 70 26 65 45 65 C64 65 76 70 78 90 Z" fill="#1c2541" stroke="#060914" stroke-width="3.2"></path>
+      <!-- Gold Collar / Tie -->
+      <polygon points="36,66 45,79 54,66" fill="#fff9eb" stroke="#060914" stroke-width="2.4" stroke-linejoin="round"></polygon>
+      <polygon points="42,72 45,86 48,72 45,69" fill="#ffd166" stroke="#060914" stroke-width="2"></polygon>
+
+      <!-- Headset Band -->
+      <path d="M18 42 C18 14 72 14 72 42" fill="none" stroke="#0b132b" stroke-width="6.5" stroke-linecap="round"></path>
+      <path d="M18 42 C18 14 72 14 72 42" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"></path>
+
+      <!-- Ears & Ear Cups -->
+      <rect x="13" y="34" width="9" height="17" rx="4.5" fill="#1c2541" stroke="#060914" stroke-width="2.6"></rect>
+      <rect x="68" y="34" width="9" height="17" rx="4.5" fill="#1c2541" stroke="#060914" stroke-width="2.6"></rect>
+      <circle cx="17.5" cy="42.5" r="2.2" fill="#ffd166"></circle>
+      <circle cx="72.5" cy="42.5" r="2.2" fill="#ffd166"></circle>
+
+      <!-- Face -->
+      <rect x="22" y="21" width="46" height="45" rx="20" fill="#e6a976" stroke="#060914" stroke-width="3"></rect>
+
+      <!-- Short Curly Hair -->
+      <path d="M22 33 C21 19 31 14 45 14 C59 14 69 19 68 33 C63 26 57 25 51 26 C46 24 41 24 36 26 C30 25 25 27 22 33 Z" fill="#1b1b26" stroke="#060914" stroke-width="2.8" stroke-linejoin="round"></path>
+
+      <!-- Light Stubble / Mustache Accent -->
+      <path d="M36 47 Q45 45 54 47" fill="none" stroke="#1b1b26" stroke-width="2.4" stroke-linecap="round"></path>
+
+      <!-- Nose -->
+      <path d="M45 41 Q47 45 44 46" fill="none" stroke="#060914" stroke-width="2.2" stroke-linecap="round"></path>
+
+      
+      <path d="M27 33 Q33 29 39 32" fill="none" stroke="#060914" stroke-width="2.8" stroke-linecap="round"></path>
+      <path d="M51 32 Q57 29 63 33" fill="none" stroke="#060914" stroke-width="2.8" stroke-linecap="round"></path>
+    
+      
+      <circle cx="34" cy="40" r="3.4" fill="#060914"></circle>
+      <circle cx="35.2" cy="38.8" r="1.1" fill="#ffffff"></circle>
+      <circle cx="56" cy="40" r="3.4" fill="#060914"></circle>
+      <circle cx="57.2" cy="38.8" r="1.1" fill="#ffffff"></circle>
+    
+      <path d="M36 51 Q45 58 54 51" fill="none" stroke="#060914" stroke-width="2.8" stroke-linecap="round"></path>
+      
+
+      <!-- Headset Boom Mic -->
+      <path d="M19 48 Q23 59 37 59" fill="none" stroke="#060914" stroke-width="3.2" stroke-linecap="round"></path>
+      <ellipse cx="38" cy="59" rx="4.5" ry="3.2" fill="#ffd166" stroke="#060914" stroke-width="2.2"></ellipse>
+    </svg>
+  </div>
+        <div class="speech-bubble">
+          <div class="mohamed-name">المعلق محمد</div>
+          <div id="mohamed-line" class="mohamed-line">أهلا بيك في ليلة الماتش! وزع المنظمين على البوابات اللي عليها ضغط جاي.</div>
+        </div>
+      </section>
+
+      <div id="emergency-banner" class="emergency-banner">
+        اختار أي بوابة عشان تخلي طابورها فورا!
+      </div>
+
+      <div id="wave-warning-banner" class="wave-warning-banner" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L2 21h20L12 3z" fill="#ffd166" stroke="#060914" stroke-width="2.4" stroke-linejoin="round"></path>
+          <line x1="12" y1="10" x2="12" y2="14.5" stroke="#060914" stroke-width="2.5" stroke-linecap="round"></line>
+          <circle cx="12" cy="17.8" r="1.4" fill="#060914"></circle>
+        </svg>
+        <span id="wave-warning-text" class="wave-warning-text"></span>
+      </div>
+
+      <!-- 6 Gates Grid -->
+      <section id="gates-grid" class="gates-grid" aria-label="بوابات الاستاد الستة"><article class="gate-card selected" data-gate-id="0">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">١</span>
+          <span class="gate-title">بوابة ١</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ١">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag heavy">زحمة +٢٢</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ١" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ١" disabled="">-</button>
+      </div>
+    </article><article class="gate-card" data-gate-id="1">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">٢</span>
+          <span class="gate-title">بوابة ٢</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ٢">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag normal">جاي +١٠</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ٢" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ٢" disabled="">-</button>
+      </div>
+    </article><article class="gate-card" data-gate-id="2">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">٣</span>
+          <span class="gate-title">بوابة ٣</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ٣">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag normal">جاي +٨</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ٣" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ٣" disabled="">-</button>
+      </div>
+    </article><article class="gate-card" data-gate-id="3">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">٤</span>
+          <span class="gate-title">بوابة ٤</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ٤">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag heavy">زحمة +٢٠</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ٤" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ٤" disabled="">-</button>
+      </div>
+    </article><article class="gate-card" data-gate-id="4">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">٥</span>
+          <span class="gate-title">بوابة ٥</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ٥">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag normal">جاي +٩</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ٥" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ٥" disabled="">-</button>
+      </div>
+    </article><article class="gate-card" data-gate-id="5">
+      <div class="gate-head">
+        <div class="gate-title-wrap">
+          <span class="gate-badge-num">٦</span>
+          <span class="gate-title">بوابة ٦</span>
+        </div>
+        <button type="button" class="toggle-gate-btn open" aria-label="فتح أو قفل بوابة ٦">مفتوحة</button>
+      </div>
+      <div class="gate-stats-row">
+        <div class="queue-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="#ffd166" stroke="#060914" stroke-width="2"></circle>
+            <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill="#38bdf8" stroke="#060914" stroke-width="2"></path>
+            <circle cx="17" cy="9" r="3" fill="#ffd166" stroke="#060914" stroke-width="1.8"></circle>
+            <path d="M13 20c0-2.6 1.8-4.5 4.2-4.5 2.3 0 3.8 1.9 3.8 4.5z" fill="#f4a261" stroke="#060914" stroke-width="1.8"></path>
+          </svg>
+          <span>طابور:</span>
+          <span class="queue-num">٠</span>
+        </div>
+        <span class="next-wave-tag normal">جاي +١١</span>
+      </div>
+      <div class="pressure-wrap">
+        <div class="pressure-meta">
+          <span>الضغط</span>
+          <span class="pressure-pct">٠٪</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="steward-controls">
+        <button type="button" class="step-btn plus" aria-label="إضافة منظم لبوابة ٦" disabled="">+</button>
+        <div class="steward-readout">
+          <span class="steward-count">٠</span>
+          <span class="steward-lbl">منظمين</span>
+        </div>
+        <button type="button" class="step-btn minus" aria-label="سحب منظم من بوابة ٦" disabled="">-</button>
+      </div>
+    </article></section>
+
+      <!-- Bottom Action Bar -->
+      <footer class="action-bar">
+        <button id="emergency-btn" class="action-btn emergency" type="button" disabled="">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#ffd166" stroke="#060914" stroke-width="2.2" stroke-linejoin="round"></path>
+          </svg>
+          <span id="emergency-label">إخلاء طوارئ (١)</span>
+        </button>
+
+        <button id="wave-btn" class="action-btn wave-btn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="6,4 20,12 6,20" fill="#060914"></polygon>
+          </svg>
+          <span id="wave-btn-label">ابدأ الموجة (٨ث)</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Title Screen Modal -->
+  <div id="title-modal" class="screen-modal" role="dialog" aria-modal="true" aria-labelledby="game-title-heading">
+    <div class="modal-card">
+      <div class="title-badge">ليلة الماتش الكبير</div>
+      <div id="title-mohamed-svg" class="title-hero-svg">
+    <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Shoulders / Navy Broadcast Blazer -->
+      <path d="M12 90 C14 70 26 65 45 65 C64 65 76 70 78 90 Z" fill="#1c2541" stroke="#060914" stroke-width="3.2"></path>
+      <!-- Gold Collar / Tie -->
+      <polygon points="36,66 45,79 54,66" fill="#fff9eb" stroke="#060914" stroke-width="2.4" stroke-linejoin="round"></polygon>
+      <polygon points="42,72 45,86 48,72 45,69" fill="#ffd166" stroke="#060914" stroke-width="2"></polygon>
+
+      <!-- Headset Band -->
+      <path d="M18 42 C18 14 72 14 72 42" fill="none" stroke="#0b132b" stroke-width="6.5" stroke-linecap="round"></path>
+      <path d="M18 42 C18 14 72 14 72 42" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"></path>
+
+      <!-- Ears & Ear Cups -->
+      <rect x="13" y="34" width="9" height="17" rx="4.5" fill="#1c2541" stroke="#060914" stroke-width="2.6"></rect>
+      <rect x="68" y="34" width="9" height="17" rx="4.5" fill="#1c2541" stroke="#060914" stroke-width="2.6"></rect>
+      <circle cx="17.5" cy="42.5" r="2.2" fill="#ffd166"></circle>
+      <circle cx="72.5" cy="42.5" r="2.2" fill="#ffd166"></circle>
+
+      <!-- Face -->
+      <rect x="22" y="21" width="46" height="45" rx="20" fill="#e6a976" stroke="#060914" stroke-width="3"></rect>
+
+      <!-- Short Curly Hair -->
+      <path d="M22 33 C21 19 31 14 45 14 C59 14 69 19 68 33 C63 26 57 25 51 26 C46 24 41 24 36 26 C30 25 25 27 22 33 Z" fill="#1b1b26" stroke="#060914" stroke-width="2.8" stroke-linejoin="round"></path>
+
+      <!-- Light Stubble / Mustache Accent -->
+      <path d="M36 47 Q45 45 54 47" fill="none" stroke="#1b1b26" stroke-width="2.4" stroke-linecap="round"></path>
+
+      <!-- Nose -->
+      <path d="M45 41 Q47 45 44 46" fill="none" stroke="#060914" stroke-width="2.2" stroke-linecap="round"></path>
+
+      
+      <path d="M27 31 Q33 26 39 30" fill="none" stroke="#060914" stroke-width="2.8" stroke-linecap="round"></path>
+      <path d="M51 30 Q57 26 63 31" fill="none" stroke="#060914" stroke-width="2.8" stroke-linecap="round"></path>
+    
+      
+      <circle cx="34" cy="39" r="3.8" fill="#060914"></circle>
+      <circle cx="35.3" cy="37.7" r="1.3" fill="#ffffff"></circle>
+      <circle cx="56" cy="39" r="3.8" fill="#060914"></circle>
+      <circle cx="57.3" cy="37.7" r="1.3" fill="#ffffff"></circle>
+    
+      <path d="M34 50 Q45 62 56 50 Q45 48 34 50 Z" fill="#b91c1c" stroke="#060914" stroke-width="2.4" stroke-linejoin="round"></path>
+             <path d="M38 50.5 L52 50.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path>
+      
+
+      <!-- Headset Boom Mic -->
+      <path d="M19 48 Q23 59 37 59" fill="none" stroke="#060914" stroke-width="3.2" stroke-linecap="round"></path>
+      <ellipse cx="38" cy="59" rx="4.5" ry="3.2" fill="#ffd166" stroke="#060914" stroke-width="2.2"></ellipse>
+    </svg>
+  </div>
+      <h1 id="game-title-heading" class="game-title">بوابات استاد محمد</h1>
+      <p class="title-desc">
+        محمد مستنيك في الكابينة! وزع ٢٠ منظم على ٦ بوابات، واقفل البوابات الزحمة عشان تحول الجمهور قبل ما يحصل تدافع.
+      </p>
+      <div class="rules-strip">
+        <div class="rule-chip">٢٠ منظم<span>وزعهم صح</span></div>
+        <div class="rule-chip">٥ موجات<span>قبل الصفارة</span></div>
+        <div class="rule-chip">إخلاء طوارئ<span>مرة في الجولة</span></div>
+      </div>
+      <button id="start-btn" class="primary-cta" type="button">يلا نفتح الاستاد!</button>
+    </div>
+  </div>
+
+  <!-- Final Summary Modal -->
+  <div id="final-modal" class="screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="final-heading">
+    <div class="modal-card">
+      <div id="final-badge" class="title-badge">صفارة البداية!</div>
+      <div id="final-mohamed-svg" class="title-hero-svg"></div>
+      <h2 id="final-heading" class="game-title" style="font-size:24px;">انتهى دخول الجماهير</h2>
+      <div id="final-stars" class="stars-row" aria-label="التقييم بالنجوم"></div>
+      <div id="final-safety" class="final-safety-big">١٠٠٪</div>
+      <div class="final-stats-row">
+        <div class="final-stat">الموجات<strong id="final-waves">٥ من ٥</strong></div>
+        <div class="final-stat">حالات التدافع<strong id="final-crushes">٠</strong></div>
+      </div>
+      <div id="final-advice" class="advice-box">شغل عالي يا كابتن!</div>
+      <button id="restart-btn" class="primary-cta" type="button">العب تاني</button>
+    </div>
+  </div>
+
+  
+
+
+<script src="part0.js"></script>
+<script src="shims2.js"></script>
+<script src="plat_0.js"></script>
+<script src="plat_1.js"></script>
+</body></html>
