@@ -1,0 +1,1129 @@
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>التمريرة الذهبية</title>
+  <style>
+    :root {
+      --bg-deep: #072614;
+      --pitch-dark: #0d4423;
+      --pitch-mid: #125c2f;
+      --pitch-light: #18723b;
+      --white: #ffffff;
+      --gold: #f8c83c;
+      --gold-bright: #ffe680;
+      --gold-dark: #c98f08;
+      --green-zone: #22c55e;
+      --green-bright: #4ade80;
+      --amber-zone: #f59e0b;
+      --danger: #ef4444;
+      --panel-bg: rgba(5, 26, 14, 0.86);
+      --panel-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--white);
+      font-family: "Cairo", "Tajawal", "Tahoma", "Segoe UI", "Arial", sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1b7d42 0%, #0d4423 48%, #062211 100%);
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    #app.modal-open #topHud,
+    #app.modal-open #coachCorner,
+    #app.modal-open #controlsArea {
+      display: none;
+    }
+
+    /* Flash overlay ONLY activates briefly on perfect hit / goal, never blocks pointer events */
+    #flashLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 240, 150, 0.85) 0%, rgba(74, 222, 128, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
+      transition: opacity 0.32s ease-out;
+    }
+
+    #flashLayer.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    /* TOP HUD */
+    #topHud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+      flex-shrink: 0;
+      padding-left: 44px; /* Keep clear of host top-left button */
+    }
+
+    .hud-pill {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .scoreboard {
+      font-weight: 800;
+      font-size: clamp(14px, 2.5vw, 18px);
+      gap: 10px;
+    }
+
+    .team-name {
+      font-size: clamp(12px, 2vw, 15px);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    .team-you {
+      color: var(--gold-bright);
+    }
+
+    .team-opp {
+      color: #fca5a5;
+    }
+
+    .score-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 2px 10px;
+      font-size: clamp(16px, 3vw, 22px);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .attack-hud {
+      font-size: clamp(12px, 2vw, 15px);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .attack-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .attack-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .attack-dot.current {
+      background: var(--gold);
+      border-color: var(--white);
+      transform: scale(1.2);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .attack-dot.goal {
+      background: var(--green-bright);
+      border-color: var(--white);
+    }
+
+    .attack-dot.miss {
+      background: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .hud-right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-badge {
+      background: linear-gradient(135deg, rgba(248, 200, 60, 0.22), rgba(201, 143, 8, 0.35));
+      border-color: rgba(248, 200, 60, 0.55);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: clamp(12px, 1.8vw, 14px);
+      white-space: nowrap;
+    }
+
+    #muteBtn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--white);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    #muteBtn:active {
+      transform: scale(0.93);
+    }
+
+    /* MAIN STAGE: PITCH CANVAS + COACH MOHAMED */
+    #stageWrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 120px;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: var(--pitch-dark);
+      cursor: pointer;
+    }
+
+    #pitchCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Big floating feedback word inside stage */
+    #feedbackBanner {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.55);
+      pointer-events: none;
+      opacity: 0;
+      padding: 10px 34px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(34px, 8vw, 62px);
+      line-height: 1.15;
+      white-space: nowrap;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transition: transform 0.16s cubic-bezier(0.2, 1.45, 0.4, 1), opacity 0.2s ease;
+      z-index: 15;
+    }
+
+    #feedbackBanner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #feedbackBanner.perfect {
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      color: #fef08a;
+      border-color: #fde047;
+      box-shadow: 0 0 28px rgba(74, 222, 128, 0.75), 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    #feedbackBanner.acceptable {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      color: #ffffff;
+      border-color: #fef3c7;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.65), 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    #feedbackBanner.fail {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+      border-color: #fecaca;
+    }
+
+    #feedbackBanner.goal {
+      background: linear-gradient(135deg, #ca8a04, #facc15);
+      color: #052e16;
+      border-color: #ffffff;
+      text-shadow: none;
+      box-shadow: 0 0 34px rgba(250, 204, 21, 0.85), 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* COACH MOHAMED WIDGET IN CORNER */
+    #coachCorner {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 8;
+      max-width: min(92%, 420px);
+    }
+
+    #coachAvatar {
+      width: clamp(66px, 11vw, 96px);
+      height: clamp(72px, 12vw, 104px);
+      flex-shrink: 0;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+      transform-origin: bottom center;
+      transition: transform 0.2s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    #coachAvatar.cheer {
+      animation: coachBounce 0.42s ease-in-out 2;
+    }
+
+    #coachAvatar.goal {
+      animation: coachJump 0.45s ease-in-out 3;
+    }
+
+    #coachAvatar.oops {
+      animation: coachShake 0.38s ease-in-out 1;
+    }
+
+    @keyframes coachBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.06); }
+    }
+
+    @keyframes coachJump {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      35% { transform: translateY(-14px) rotate(-5deg) scale(1.1); }
+      70% { transform: translateY(-10px) rotate(5deg) scale(1.08); }
+    }
+
+    @keyframes coachShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-3deg); }
+      75% { transform: translateX(5px) rotate(3deg); }
+    }
+
+    #coachBubble {
+      background: rgba(255, 255, 255, 0.96);
+      color: #082d17;
+      border-radius: 16px 16px 4px 16px;
+      padding: 8px 13px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      border: 2px solid var(--gold);
+      margin-bottom: 10px;
+      max-width: min(64vw, 290px);
+      transition: transform 0.16s ease;
+    }
+
+    #coachBubble.pop {
+      transform: scale(1.05);
+    }
+
+    .coach-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #15803d;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    #coachText {
+      font-size: clamp(13px, 2.2vw, 15px);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    /* CONTROLS & TIMING BAR AREA */
+    #controlsArea {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+      pointer-events: auto;
+    }
+
+    #stepTracker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .step-chip {
+      flex: 1 1 0;
+      text-align: center;
+      padding: 4px 6px;
+      border-radius: 10px;
+      font-size: clamp(11px, 1.9vw, 13px);
+      font-weight: 800;
+      background: rgba(5, 26, 14, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.65);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .step-chip.active {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: var(--green-bright);
+      color: var(--white);
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .step-chip.shot.active {
+      background: rgba(248, 200, 60, 0.3);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(248, 200, 60, 0.5);
+    }
+
+    .step-chip.done {
+      background: rgba(34, 197, 94, 0.85);
+      border-color: var(--white);
+      color: #052e16;
+    }
+
+    /* TIMING BAR */
+    #timingBarWrap {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(4, 20, 10, 0.92);
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 2px 8px rgba(0, 0, 0, 0.6);
+      position: relative;
+      cursor: pointer;
+    }
+
+    #timingBarWrap.perfect-glow {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 28px rgba(255, 230, 128, 0.9), 0 0 12px rgba(74, 222, 128, 0.9);
+    }
+
+    #timingTrack {
+      position: relative;
+      width: 100%;
+      height: clamp(38px, 6.2vh, 54px);
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b2416 0%, #123320 50%, #091d11 100%);
+      direction: ltr; /* Math coordinates 0..1 left-to-right for crisp rendering */
+    }
+
+    /* Subtle grid ticks inside track */
+    #timingTrack::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 1px,
+        transparent 1px,
+        transparent 10%
+      );
+      pointer-events: none;
+    }
+
+    #acceptableZone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.55) 0%, rgba(217, 119, 6, 0.72) 100%);
+      border-left: 2px solid rgba(254, 240, 138, 0.65);
+      border-right: 2px solid rgba(254, 240, 138, 0.65);
+      pointer-events: none;
+    }
+
+    #greenZone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #16a34a 100%);
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #ffffff;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.7), inset 0 0 10px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    #greenZone.shot-mode {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 45%, #15803d 100%);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.8), inset 0 0 12px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Static stop marker showing exact position where indicator stopped on last press */
+    #stopMarker {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 5px;
+      margin-left: -2.5px;
+      border-radius: 3px;
+      background: #fde047;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.82), 0 0 10px rgba(253, 224, 71, 0.95);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      transition: opacity 0.2s ease;
+    }
+
+    #stopMarker::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: inherit;
+      border: 1.5px solid rgba(0, 0, 0, 0.85);
+    }
+
+    #stopMarker.visible {
+      opacity: 1;
+    }
+
+    #stopMarker.faded {
+      opacity: 0.72;
+    }
+
+    #stopMarker.perfect,
+    #stopMarker.goal {
+      background: #fde047;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.82), 0 0 10px rgba(253, 224, 71, 0.95);
+    }
+
+    #stopMarker.acceptable {
+      background: #fb923c;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.82), 0 0 10px rgba(251, 146, 60, 0.95);
+    }
+
+    #stopMarker.fail {
+      background: #ff4d4d;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.82), 0 0 10px rgba(239, 68, 68, 0.95);
+    }
+
+    #indicatorLine {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 8px;
+      margin-left: -4px;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 0 12px #ffffff, 0 0 22px rgba(255, 255, 255, 0.9), 0 0 3px #000;
+      pointer-events: none;
+      will-change: left;
+      z-index: 4;
+    }
+
+    #indicatorLine::before,
+    #indicatorLine::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+    }
+
+    #indicatorLine::before {
+      top: 0;
+      border-top: 8px solid var(--gold-bright);
+    }
+
+    #indicatorLine::after {
+      bottom: 0;
+      border-bottom: 8px solid var(--gold-bright);
+    }
+
+    /* HUGE TAP BUTTON */
+    #tapBtn {
+      position: relative;
+      z-index: 25;
+      pointer-events: auto;
+      touch-action: manipulation;
+      width: min(100%, 480px);
+      min-height: clamp(58px, 10vh, 80px);
+      border: 3px solid #fff7cc;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffe066 0%, #f5b700 55%, #d48c00 100%);
+      color: #062814;
+      font-family: inherit;
+      font-size: clamp(26px, 4.8vw, 36px);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      box-shadow: 0 6px 0 #8a5600, 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+    }
+
+    #tapBtn > * {
+      pointer-events: none;
+    }
+
+    #tapBtn .tap-sub {
+      font-size: clamp(11px, 1.8vw, 13px);
+      font-weight: 800;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    #tapBtn:active,
+    #tapBtn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #8a5600, 0 4px 10px rgba(0, 0, 0, 0.45);
+      filter: brightness(1.08);
+    }
+
+    #tapBtn.shot-ready {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 55%, #15803d 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 0 #0a4620, 0 10px 26px rgba(34, 197, 94, 0.45);
+    }
+
+    /* SCREENS (TITLE & GAME OVER) - display: none when inactive so ZERO overlay exists in gameplay */
+    .screen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 22, 11, 0.78);
+      backdrop-filter: blur(5px);
+    }
+
+    .screen-modal.hidden {
+      display: none !important;
+    }
+
+    .modal-card {
+      width: min(100%, 460px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #104926 0%, #082915 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 24px;
+      padding: clamp(18px, 3.5vw, 28px);
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-title {
+      font-size: clamp(30px, 6vw, 44px);
+      font-weight: 900;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 0 #7a4e00, 0 6px 18px rgba(0, 0, 0, 0.5);
+      line-height: 1.15;
+    }
+
+    .title-subtitle {
+      font-size: clamp(14px, 2.4vw, 17px);
+      color: #dcfce7;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .rules-list {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: clamp(13px, 2.1vw, 15px);
+      line-height: 1.45;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .rule-badge {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-zone);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 2.5px solid #fff7cc;
+      background: linear-gradient(180deg, #ffe066 0%, #f5b700 55%, #d48c00 100%);
+      color: #062814;
+      font-family: inherit;
+      font-size: clamp(20px, 3.6vw, 25px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #8a5600, 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s ease;
+    }
+
+    .primary-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8a5600;
+    }
+
+    /* STARS & END STATS */
+    .stars-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      font-size: clamp(36px, 7vw, 48px);
+      line-height: 1;
+      margin: 2px 0;
+    }
+
+    .star {
+      color: rgba(255, 255, 255, 0.2);
+      transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1), color 0.3s;
+    }
+
+    .star.lit {
+      color: #facc15;
+      text-shadow: 0 0 16px rgba(250, 204, 21, 0.85);
+      transform: scale(1.12);
+    }
+
+    .final-score-big {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 10px 24px;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .end-coach-quote {
+      background: rgba(255, 255, 255, 0.94);
+      color: #062814;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      width: 100%;
+      border-right: 5px solid var(--gold-dark);
+      text-align: right;
+    }
+
+    .star-note {
+      font-size: 13px;
+      color: #bbf7d0;
+      font-weight: 700;
+    }
+
+    /* LANDSCAPE PHONE COMPACT TUNING (e.g. 844x390) */
+    @media (max-height: 460px) {
+      #app {
+        gap: 5px;
+        padding: 6px 10px;
+      }
+
+      .hud-pill {
+        padding: 4px 10px;
+      }
+
+      #muteBtn {
+        min-width: 40px;
+        min-height: 40px;
+      }
+
+      #controlsArea {
+        gap: 5px;
+      }
+
+      #timingTrack {
+        height: 32px;
+      }
+
+      #tapBtn {
+        min-height: 48px;
+        font-size: 22px;
+        border-radius: 14px;
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      #tapBtn .tap-sub {
+        margin-top: 0;
+      }
+
+      #coachAvatar {
+        width: 56px;
+        height: 62px;
+      }
+
+      #coachBubble {
+        padding: 5px 10px;
+        margin-bottom: 4px;
+      }
+
+      #coachText {
+        font-size: 12px;
+      }
+
+      #feedbackBanner {
+        font-size: clamp(28px, 6.2vw, 44px);
+        padding: 6px 24px;
+      }
+
+      .modal-card {
+        padding: 14px 18px;
+        gap: 8px;
+      }
+
+      #titleScreen .modal-card {
+        width: min(100%, 540px);
+        padding: 10px 16px;
+        gap: 6px;
+      }
+
+      #titleScreen .modal-card > div:first-child {
+        font-size: 28px !important;
+      }
+
+      #titleScreen .game-title {
+        font-size: 24px;
+      }
+
+      #titleScreen .title-subtitle {
+        font-size: 13px;
+        line-height: 1.3;
+      }
+
+      .rules-list {
+        padding: 7px 12px;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+
+      #titleScreen .rule-badge {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+      }
+
+      .primary-cta {
+        min-height: 44px;
+        font-size: 18px;
+      }
+    }
+
+    /* NARROW PORTRAIT PHONE TUNING (e.g. 390x844) */
+    @media (max-width: 520px) {
+      #topHud {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-left: 0;
+        gap: 6px;
+      }
+
+      .hud-pill {
+        padding: 4px 9px;
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .score-box {
+        padding: 1px 7px;
+        font-size: 15px;
+      }
+
+      #muteBtn {
+        min-width: 38px;
+        min-height: 38px;
+        font-size: 17px;
+      }
+
+      .step-chip {
+        font-size: 10.5px;
+        padding: 4px 3px;
+      }
+    }
+  </style>
+<style id="_playground-editor-style">body:has(> #_playground-interaction-blocker) #touch-gamepad{display:none!important}</style></head>
+<body>
+
+  <div id="flashLayer" aria-hidden="true"></div>
+
+  <div id="app" class="modal-open">
+    <!-- TOP HUD -->
+    <header id="topHud">
+      <div class="hud-pill scoreboard" aria-label="النتيجة">
+        <span class="team-name team-you">فريقك</span>
+        <span class="score-box">
+          <span id="playerScoreEl">٠</span>
+          <span>-</span>
+          <span id="oppScoreEl">١</span>
+        </span>
+        <span class="team-name team-opp">الخصم</span>
+      </div>
+
+      <div class="hud-pill attack-hud" aria-label="الهجمات">
+        <span id="attackLabel">الهجمة ١ / ٣</span>
+        <div class="attack-dots" id="attackDots">
+          <span class="attack-dot"></span>
+          <span class="attack-dot"></span>
+          <span class="attack-dot"></span>
+        </div>
+      </div>
+
+      <div class="hud-right-group">
+        <div class="hud-pill level-badge" id="levelBadge">المستوى ١</div>
+        <button id="muteBtn" type="button" aria-label="كتم أو تشغيل الصوت" title="الصوت">🔊</button>
+      </div>
+    </header>
+
+    <!-- MAIN STADIUM STAGE -->
+    <main id="stageWrap">
+      <canvas id="pitchCanvas" width="1580" height="723" tabindex="0" style="outline: none;"></canvas>
+      <div id="feedbackBanner" role="status" aria-live="polite">تمريرة مثالية!</div>
+
+      <!-- COACH MOHAMED -->
+      <div id="coachCorner" aria-live="polite">
+        <div id="coachAvatar" aria-label="الكابتن محمد">
+          <svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground shadow -->
+            <ellipse cx="60" cy="122" rx="34" ry="7" fill="rgba(0,0,0,0.35)"></ellipse>
+            <!-- Training Tracksuit Body -->
+            <path d="M26 118 C26 86, 36 74, 60 74 C84 74, 94 86, 94 118 Z" fill="#15803d" stroke="#ffffff" stroke-width="3"></path>
+            <!-- Tracksuit White Collar & Zipper -->
+            <path d="M46 75 L60 90 L74 75" fill="#ffffff"></path>
+            <line x1="60" y1="88" x2="60" y2="118" stroke="#f8c83c" stroke-width="3"></line>
+            <!-- Gold Shoulder Stripes -->
+            <path d="M31 86 L43 81 M28 94 L40 89" stroke="#f8c83c" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M89 86 L77 81 M92 94 L80 89" stroke="#f8c83c" stroke-width="3" stroke-linecap="round"></path>
+            <!-- Whistle Lanyard & Whistle -->
+            <path d="M49 77 Q60 100 71 77" fill="none" stroke="#111827" stroke-width="2.2"></path>
+            <rect x="55" y="96" width="11" height="6" rx="3" fill="#e5e7eb" stroke="#374151" stroke-width="1.5"></rect>
+            <!-- Cheering Raised Hand -->
+            <circle cx="24" cy="95" r="8" fill="#c68653" stroke="#5c3618" stroke-width="2"></circle>
+            <!-- Neck -->
+            <rect x="52" y="64" width="16" height="14" rx="5" fill="#b87644"></rect>
+            <!-- Head -->
+            <ellipse cx="60" cy="46" rx="24" ry="25" fill="#c68653" stroke="#5c3618" stroke-width="2.5"></ellipse>
+            <!-- Ears -->
+            <circle cx="35" cy="47" r="5" fill="#c68653" stroke="#5c3618" stroke-width="2"></circle>
+            <circle cx="85" cy="47" r="5" fill="#c68653" stroke="#5c3618" stroke-width="2"></circle>
+            <!-- Sport Cap -->
+            <path d="M35 38 C36 20, 84 20, 85 38 Z" fill="#0f5132" stroke="#ffffff" stroke-width="2.2"></path>
+            <path d="M32 38 Q60 30 92 38 Q74 44 32 38 Z" fill="#f8c83c" stroke="#5c3618" stroke-width="1.8"></path>
+            <!-- Cap Star Emblem -->
+            <circle cx="60" cy="27" r="4" fill="#f8c83c"></circle>
+            <!-- Eyebrows -->
+            <path d="M44 42 Q50 38 55 41" fill="none" stroke="#1f140c" stroke-width="2.8" stroke-linecap="round"></path>
+            <path d="M65 41 Q70 38 76 42" fill="none" stroke="#1f140c" stroke-width="2.8" stroke-linecap="round"></path>
+            <!-- Eyes -->
+            <circle cx="50" cy="47" r="3.4" fill="#111827"></circle>
+            <circle cx="70" cy="47" r="3.4" fill="#111827"></circle>
+            <circle cx="51" cy="46" r="1.1" fill="#ffffff"></circle>
+            <circle cx="71" cy="46" r="1.1" fill="#ffffff"></circle>
+            <!-- Nose -->
+            <path d="M60 48 Q57 54 61 55" fill="none" stroke="#7c4720" stroke-width="2" stroke-linecap="round"></path>
+            <!-- Friendly Egyptian Mustache -->
+            <path d="M48 58 Q54 53 60 57 Q66 53 72 58 Q66 61 60 59 Q54 61 48 58 Z" fill="#1f140c"></path>
+            <!-- Big Enthusiastic Smile -->
+            <path id="coachMouth" d="M51 60 Q60 68 69 60 Z" fill="#ffffff" stroke="#5c3618" stroke-width="1.5"></path>
+          </svg>
+        </div>
+        <div id="coachBubble">
+          <span class="coach-name">الكابتن محمد</span>
+          <div id="coachText">يلا يا بطل! دوس في الأخضر وهات الجون!</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- CONTROLS & TIMING BAR -->
+    <section id="controlsArea">
+      <div id="stepTracker" aria-label="خطوات الهجمة">
+        <div class="step-chip" data-step="0">تمريرة ١</div>
+        <div class="step-chip" data-step="1">تمريرة ٢</div>
+        <div class="step-chip" data-step="2">تمريرة ٣</div>
+        <div class="step-chip" data-step="3">تمريرة ٤</div>
+        <div class="step-chip shot" data-step="4">⚽ تسديدة</div>
+      </div>
+
+      <div id="timingBarWrap" aria-label="شريط التوقيت">
+        <div id="timingTrack">
+          <div id="acceptableZone" style="display: block; left: 27%; width: 46%;"></div>
+          <div id="greenZone" style="left: 38%; width: 24%;"></div>
+          <div id="stopMarker" aria-hidden="true"></div>
+          <div id="indicatorLine" style="left: 15%;"></div>
+        </div>
+      </div>
+
+      <button id="tapBtn" type="button">
+        <span id="tapBtnLabel">دوس</span>
+        <span class="tap-sub" id="tapBtnSub">اضغط هنا أو مسافة أو أي مكان في الملعب</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- TITLE SCREEN -->
+  <div id="titleScreen" class="screen-modal">
+    <div class="modal-card">
+      <div style="font-size: 46px; line-height: 1;">⚽✨</div>
+      <h1 class="game-title">التمريرة الذهبية</h1>
+      <p class="title-subtitle">الخصم متقدم ١ - ٠، ومعاك ٣ هجمات بس تقلب بيهم الماتش!</p>
+
+      <div class="rules-list">
+        <div class="rule-item">
+          <span class="rule-badge">١</span>
+          <span>كل هجمة = <strong>٤ تمريرات</strong> وبعدها <strong>تسديدة على الجون</strong>.</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-badge">٢</span>
+          <span>دوس لما الخط الأبيض يدخل <strong>المنطقة الخضراء</strong>. قريب منها = مقبولة، بعيد = الكورة اتقطعت!</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-badge">٣</span>
+          <span>معاك <strong>٣ محاولات</strong> في الماتش، وكل دوسة بره المنطقة الخضراء <strong>بتاكل محاولة</strong>.</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-badge">٤</span>
+          <span>لو المحاولات خلصت <strong>الماتش بيخسر</strong>!</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary-cta" type="button">ابدأ الماتش!</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="gameOverScreen" class="screen-modal hidden">
+    <div class="modal-card">
+      <h2 class="game-title" id="endTitle">مبروك الفوز! 🏆</h2>
+
+      <div class="stars-row" id="starsRow" aria-label="النجوم">
+        <span class="star" data-star="1">★</span>
+        <span class="star" data-star="2">★</span>
+        <span class="star" data-star="3">★</span>
+      </div>
+      <div class="star-note" id="starNote">٣ نجوم — كسبت من أول ماتش!</div>
+
+      <div class="final-score-big">
+        <span class="team-you">فريقك <span id="endPlayerScore">٢</span></span>
+        <span>-</span>
+        <span class="team-opp"><span id="endOppScore">١</span> الخصم</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statGoals">٢</div>
+          <div class="stat-lbl">الأهداف</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statPerfects">٦</div>
+          <div class="stat-lbl">تمريرات مثالية</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statLevel">١</div>
+          <div class="stat-lbl">المستوى</div>
+        </div>
+      </div>
+
+      <div class="end-coach-quote" id="endCoachQuote">الكابتن محمد: عاش يا بطل!</div>
+
+      <button id="rematchBtn" class="primary-cta" type="button">ماتش تاني (صعوبة أعلى)</button>
+    </div>
+  </div>
+
+  
+
+
+<script src="shims.js"></script>
+<script src="game.js"></script>
+</body></html>
