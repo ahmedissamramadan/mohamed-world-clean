@@ -1,0 +1,1173 @@
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>كمّل ولا تكمّل</title>
+  <style>
+    :root {
+      --pitch-dark: #0e3f22;
+      --pitch-mid: #14532d;
+      --pitch-light: #196b3b;
+      --line-white: #f8fafc;
+      --panel-bg: #082917;
+      --panel-card: #0d3a22;
+      --panel-border: rgba(255, 255, 255, 0.22);
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --danger: #ef4444;
+      --danger-dark: #b91c1c;
+      --amber: #f59e0b;
+      --text-main: #ffffff;
+      --text-muted: #bbf7d0;
+      --font-ar: "Cairo", "Tajawal", "Segoe UI", "SF Arabic", "Geeza Pro", "Tahoma", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--pitch-dark);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      touch-action: manipulation;
+    }
+
+    /* Main App Shell */
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      gap: 8px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.18), transparent 55%),
+        linear-gradient(180deg, #0b331b 0%, #0e3f22 50%, #092a16 100%);
+      position: relative;
+    }
+
+    #app.shake-sm {
+      animation: screenShakeSm 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    #app.shake-lg {
+      animation: screenShakeLg 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screenShakeSm {
+      10%, 90% { transform: translate3d(-2px, 1px, 0); }
+      20%, 80% { transform: translate3d(3px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+      40%, 60% { transform: translate3d(4px, -1px, 0); }
+    }
+
+    @keyframes screenShakeLg {
+      10%, 90% { transform: translate3d(-5px, 3px, 0) rotate(-0.4deg); }
+      20%, 80% { transform: translate3d(6px, -4px, 0) rotate(0.4deg); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0) rotate(-0.6deg); }
+      40%, 60% { transform: translate3d(8px, -3px, 0) rotate(0.5deg); }
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .match-badge {
+      background: #14532d;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .mute-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--panel-border);
+      background: var(--panel-card);
+      color: #fff;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .mute-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #104225 0%, #092c17 100%);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 4px 12px;
+      min-width: 0;
+    }
+
+    .team-col {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .team-name.opp {
+      color: #fecaca;
+    }
+
+    .score-num {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      min-width: 24px;
+      text-align: center;
+      color: var(--gold);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .score-num.opp {
+      color: #fca5a5;
+    }
+
+    .score-sep {
+      font-size: 18px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Attacks Indicator */
+    .attacks-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-card);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 5px 10px;
+    }
+
+    .attacks-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+    }
+
+    .attack-pips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .pip.current {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.25);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+      transform: scale(1.12);
+    }
+
+    .pip.goal {
+      border-color: #34d399;
+      background: #059669;
+      color: #fff;
+    }
+
+    .pip.miss {
+      border-color: #f87171;
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    /* Main Content Area (Pitch + Controls) */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Pitch Arena */
+    .pitch-wrap {
+      flex: 1;
+      min-height: 140px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.32);
+      background: var(--pitch-mid);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    #pitchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Big Center-Pitch Shot Callout */
+    .shot-callout {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 12;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .shot-callout.visible {
+      display: flex;
+    }
+
+    .shot-callout.goal {
+      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.34) 0%, rgba(5, 46, 22, 0.46) 72%, transparent 100%);
+    }
+
+    .shot-callout.miss,
+    .shot-callout.intercept {
+      background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.28) 0%, rgba(40, 8, 8, 0.46) 72%, transparent 100%);
+    }
+
+    .shot-callout-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 28px;
+      border-radius: 22px;
+      border: 3px solid var(--gold);
+      background: rgba(6, 36, 19, 0.92);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 28px rgba(251, 191, 36, 0.55);
+      animation: shotPopIn 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+    }
+
+    .shot-callout.miss .shot-callout-card,
+    .shot-callout.intercept .shot-callout-card {
+      border-color: #f87171;
+      background: rgba(48, 10, 14, 0.92);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(239, 68, 68, 0.45);
+    }
+
+    .shot-callout-main {
+      font-size: clamp(38px, 10vw, 68px);
+      font-weight: 900;
+      line-height: 1.08;
+      color: #fde047;
+      text-shadow: 0 4px 0 #052e16, 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .shot-callout.miss .shot-callout-main,
+    .shot-callout.intercept .shot-callout-main {
+      color: #fca5a5;
+      text-shadow: 0 4px 0 #450a0a, 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .shot-callout-sub {
+      font-size: clamp(14px, 3.2vw, 19px);
+      font-weight: 800;
+      color: #ecfdf5;
+    }
+
+    @keyframes shotPopIn {
+      0% { opacity: 0; transform: scale(0.42); }
+      65% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Control Deck */
+    .control-deck {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Coach Mohamed Strip */
+    .coach-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .coach-avatar-box {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 35%, #1e7a45, #0b351d);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .coach-avatar-box.bounce {
+      animation: coachBounce 0.4s ease;
+    }
+
+    @keyframes coachBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.12) rotate(-4deg); }
+      70% { transform: scale(0.96) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .coach-svg {
+      width: 56px;
+      height: 56px;
+      display: block;
+    }
+
+    .coach-bubble {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .coach-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coach-tag {
+      font-size: 11px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .coach-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    /* Meters Row */
+    .meters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .meter-card {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .meter-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .meter-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .meter-val.danger-val {
+      color: var(--gold);
+    }
+
+    .meter-val.risk-low {
+      color: #34d399;
+    }
+
+    .meter-val.risk-mid {
+      color: #fbbf24;
+    }
+
+    .meter-val.risk-high {
+      color: #f87171;
+    }
+
+    /* Segmented 0..5 Danger Bar */
+    .danger-segments {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      height: 14px;
+    }
+
+    .seg {
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .seg.on-1 { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    .seg.on-2 { background: #84cc16; box-shadow: 0 0 8px rgba(132, 204, 22, 0.6); }
+    .seg.on-3 { background: #eab308; box-shadow: 0 0 10px rgba(234, 179, 8, 0.7); }
+    .seg.on-4 { background: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.75); }
+    .seg.on-5 { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.95); }
+
+    /* Risk Bar */
+    .risk-track {
+      height: 14px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .risk-fill {
+      height: 100%;
+      width: 15%;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.28s ease, background 0.28s ease;
+    }
+
+    .risk-fill.mid {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    .risk-fill.high {
+      background: linear-gradient(90deg, #b91c1c, #ef4444);
+    }
+
+    /* Two Big Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      min-width: 0;
+      min-height: 68px;
+      border: none;
+      border-radius: 18px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--font-ar);
+      color: #ffffff;
+      position: relative;
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    #app[data-screen="title"] .control-deck,
+    #app[data-screen="gameover"] .control-deck {
+      display: none;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .btn-pass {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 8px 18px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-shoot {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 5px 0 #92400e, 0 8px 18px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-shoot.max-ready {
+      animation: shootPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes shootPulse {
+      0%, 100% { box-shadow: 0 5px 0 #92400e, 0 0 12px rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 5px 0 #92400e, 0 0 24px rgba(251, 191, 36, 0.98); }
+    }
+
+    .btn-main-label {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.15;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-sub-badge {
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Floating Solid Cards (Title & Match Result) - Centered in main-stage below top HUD */
+    .modal-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92%, 440px);
+      max-height: 94%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f4526 0%, #072615 100%);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-card.visible {
+      display: flex;
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, -45%) scale(0.92); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .title-logo {
+      font-size: clamp(30px, 7vw, 42px);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.15;
+      margin: 0;
+      text-shadow: 0 4px 0 #062815, 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-sub {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .lead-banner {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.22);
+      border: 2px solid rgba(248, 113, 113, 0.7);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.3;
+    }
+
+    .rules-list {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ecfdf5;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 58px;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #062413;
+      font-family: var(--font-ar);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #92400e, 0 8px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease;
+    }
+
+    .primary-cta:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .secondary-cta {
+      width: 100%;
+      min-height: 44px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: var(--font-ar);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Result Screen Details */
+    .result-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--gold);
+    }
+
+    .result-score-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 10px 20px;
+      width: 100%;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .star-icon {
+      color: rgba(255, 255, 255, 0.2);
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+      transition: transform 0.3s ease;
+    }
+
+    .star-icon.lit {
+      color: var(--gold);
+      transform: scale(1.1);
+    }
+
+    .stars-caption {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .result-quote {
+      width: 100%;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px solid rgba(110, 231, 183, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .attack-summary {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .summary-chip {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .summary-chip.goal {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+
+    .summary-chip.miss {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #f87171;
+      color: #fee2e2;
+    }
+
+    /* Mobile Portrait Adjustments (390x844) */
+    @media (max-width: 520px) {
+      .hud-top {
+        padding: 6px 8px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .scoreboard {
+        order: 3;
+        width: 100%;
+        padding: 5px 10px;
+        gap: 10px;
+      }
+      .match-badge {
+        font-size: 13px;
+        padding: 4px 8px;
+      }
+      .mute-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+      }
+      .team-name {
+        font-size: 13px;
+      }
+      .score-num {
+        font-size: 21px;
+        min-width: 20px;
+      }
+      .attacks-box {
+        padding: 4px 8px;
+        gap: 5px;
+      }
+      .attacks-label {
+        font-size: 12px;
+      }
+      .pip {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+      }
+      .meter-val {
+        white-space: nowrap;
+        font-size: 18px;
+      }
+      .meter-title {
+        font-size: 13px;
+      }
+      .btn-main-label {
+        font-size: 18px;
+      }
+      .btn-sub-badge {
+        font-size: 13px;
+        padding: 2px 8px;
+      }
+      .coach-avatar-box {
+        width: 50px;
+        height: 50px;
+      }
+      .coach-svg {
+        width: 48px;
+        height: 48px;
+      }
+      .coach-text {
+        font-size: 14px;
+      }
+    }
+
+    /* Mobile Landscape Layout (e.g., 844x390) */
+    @media (max-height: 470px) and (min-width: 560px) {
+      #app {
+        gap: 6px;
+        padding:
+          max(5px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(5px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+      }
+      .hud-top {
+        padding: 4px 10px;
+      }
+      .mute-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+      }
+      .score-num {
+        font-size: 20px;
+      }
+      .main-stage {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .pitch-wrap {
+        flex: 1.25;
+        min-height: 0;
+      }
+      .control-deck {
+        flex: 1;
+        max-width: 380px;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .coach-strip {
+        padding: 5px 8px;
+        gap: 8px;
+      }
+      .coach-avatar-box {
+        width: 46px;
+        height: 46px;
+      }
+      .coach-svg {
+        width: 44px;
+        height: 44px;
+      }
+      .coach-text {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .meter-card {
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      .meter-title {
+        font-size: 12px;
+      }
+      .meter-val {
+        font-size: 17px;
+      }
+      .danger-segments, .risk-track {
+        height: 11px;
+      }
+      .action-btn {
+        min-height: 56px;
+        padding: 6px 8px;
+      }
+      .btn-main-label {
+        font-size: 16px;
+      }
+      .btn-sub-badge {
+        font-size: 12px;
+        padding: 2px 7px;
+      }
+      .modal-card {
+        padding: 10px 14px;
+        gap: 6px;
+      }
+      .title-logo {
+        font-size: 24px;
+      }
+      .title-sub {
+        font-size: 13px;
+      }
+      .lead-banner {
+        padding: 5px 10px;
+        font-size: 14px;
+      }
+      .rules-list {
+        font-size: 12.5px;
+        padding: 6px 10px;
+        gap: 3px;
+      }
+      .primary-cta {
+        min-height: 44px;
+        font-size: 18px;
+      }
+      .shot-callout-card {
+        padding: 8px 20px;
+      }
+      .shot-callout-main {
+        font-size: clamp(30px, 6.5vw, 52px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app" data-screen="title">
+    <!-- Top HUD Bar -->
+    <header class="hud-top">
+      <div class="hud-group">
+        <span class="match-badge" id="matchBadge">ماتش 1</span>
+        <button class="mute-btn" id="muteBtn" type="button" aria-label="كتم أو تشغيل الصوت">🔊</button>
+      </div>
+
+      <div class="scoreboard" aria-label="النتيجة">
+        <div class="team-col">
+          <span class="team-name">فريق محمد</span>
+          <span class="score-num" id="playerScoreEl">0</span>
+        </div>
+        <span class="score-sep">-</span>
+        <div class="team-col">
+          <span class="score-num opp" id="oppScoreEl">1</span>
+          <span class="team-name opp">الخصم</span>
+        </div>
+      </div>
+
+      <div class="attacks-box" aria-label="الهجمات">
+        <span class="attacks-label" id="attackLabel">الهجمة 1/3</span>
+        <div class="attack-pips" id="attackPips">
+          <span class="pip" data-idx="0">⚽</span>
+          <span class="pip" data-idx="1">⚽</span>
+          <span class="pip" data-idx="2">⚽</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stage: Pitch + Controls -->
+    <main class="main-stage">
+      <section class="pitch-wrap" aria-label="ملعب المباراة">
+        <canvas id="pitchCanvas" width="1580" height="657" tabindex="0" style="outline: none;"></canvas>
+        <div class="shot-callout" id="shotCallout" aria-live="assertive">
+          <div class="shot-callout-card">
+            <div class="shot-callout-main" id="shotCalloutMain">جووون! ⚽🔥</div>
+            <div class="shot-callout-sub" id="shotCalloutSub">هدف عالمي!</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-deck" aria-label="لوحة التحكم">
+        <!-- Coach Mohamed Corner Widget -->
+        <div class="coach-strip">
+          <div class="coach-avatar-box" id="coachAvatarBox">
+            <svg class="coach-svg" viewBox="0 0 80 80" aria-label="الكابتن محمد">
+              <!-- Training Tracksuit Body -->
+              <path d="M12 80 C14 57, 25 53, 40 53 C55 53, 66 57, 68 80 Z" fill="#047857" stroke="#022c22" stroke-width="2.5"></path>
+              <!-- White Tracksuit Stripes -->
+              <path d="M20 57 L16 80 M60 57 L64 80" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"></path>
+              <!-- Tracksuit Collar & Zipper -->
+              <path d="M31 53 L40 64 L49 53" fill="#064e3b" stroke="#f8fafc" stroke-width="2" stroke-linejoin="round"></path>
+              <line x1="40" y1="64" x2="40" y2="80" stroke="#fbbf24" stroke-width="2"></line>
+              <!-- Whistle Lanyard -->
+              <path d="M34 55 Q40 69 46 55" fill="none" stroke="#fde047" stroke-width="1.8"></path>
+              <rect x="37" y="65" width="7" height="4.5" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1"></rect>
+              <!-- Neck -->
+              <rect x="35" y="45" width="10" height="10" rx="4" fill="#d99a6c"></rect>
+              <!-- Head -->
+              <ellipse cx="40" cy="32" rx="16.5" ry="18" fill="#e2a778" stroke="#451a03" stroke-width="2"></ellipse>
+              <!-- Ears -->
+              <circle cx="23.5" cy="33" r="3.5" fill="#d99a6c" stroke="#451a03" stroke-width="1.6"></circle>
+              <circle cx="56.5" cy="33" r="3.5" fill="#d99a6c" stroke="#451a03" stroke-width="1.6"></circle>
+              <!-- Curly / Styled Dark Hair -->
+              <path d="M23 28 C22 14, 32 10, 40 11 C49 10, 58 15, 57 28 C54 21, 47 19, 40 19 C33 19, 26 21, 23 28 Z" fill="#1e1b18"></path>
+              <path d="M29 14 Q34 9 40 12 Q46 9 51 14" fill="none" stroke="#1e1b18" stroke-width="4" stroke-linecap="round"></path>
+              <!-- Beard Stubble -->
+              <path d="M26 37 C28 48, 34 50, 40 50 C46 50, 52 48, 54 37 C51 43, 46 45, 40 45 C34 45, 29 43, 26 37 Z" fill="#292524" opacity="0.55"></path>
+              <!-- Eyebrows (dynamic) -->
+              <g id="coachBrows">
+                <path d="M29 25 Q33 23 36 25" fill="none" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"></path>
+                <path d="M44 25 Q47 23 51 25" fill="none" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"></path>
+              </g>
+              <!-- Eyes -->
+              <circle cx="33" cy="30" r="2.6" fill="#1c1917"></circle>
+              <circle cx="47" cy="30" r="2.6" fill="#1c1917"></circle>
+              <circle cx="33.8" cy="29.2" r="0.9" fill="#ffffff"></circle>
+              <circle cx="47.8" cy="29.2" r="0.9" fill="#ffffff"></circle>
+              <!-- Nose -->
+              <path d="M40 31 L39 36 L41.5 36.5" fill="none" stroke="#9a5c32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Mouth (dynamic) -->
+              <g id="coachMouth">
+                <path d="M33 40 Q40 46 47 40" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"></path>
+              </g>
+            </svg>
+          </div>
+          <div class="coach-bubble">
+            <div class="coach-name">
+              <span>محمد</span>
+              <span class="coach-tag">كابتن الفريق</span>
+            </div>
+            <div class="coach-text" id="coachText">يلا يا بطل! معاك ٣ هجمات، ورّينا اللعب الجامد!</div>
+          </div>
+        </div>
+
+        <!-- Danger & Risk Meters -->
+        <div class="meters-row">
+          <div class="meter-card">
+            <div class="meter-head">
+              <span class="meter-title">شريط الخطورة</span>
+              <span class="meter-val danger-val" id="dangerVal" dir="ltr">0 / 5</span>
+            </div>
+            <div class="danger-segments" id="dangerSegments">
+              <div class="seg"></div>
+              <div class="seg"></div>
+              <div class="seg"></div>
+              <div class="seg"></div>
+              <div class="seg"></div>
+            </div>
+          </div>
+
+          <div class="meter-card">
+            <div class="meter-head">
+              <span class="meter-title">نسبة خطر القطع</span>
+              <span class="meter-val risk-low" id="riskVal" dir="ltr">15%</span>
+            </div>
+            <div class="risk-track">
+              <div class="risk-fill " id="riskFill" style="width: 15%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Large Touch Buttons -->
+        <div class="actions-row">
+          <button class="action-btn btn-pass" id="passBtn" type="button" disabled="">
+            <span class="btn-main-label">كمّل التمرير ⚽</span>
+            <span class="btn-sub-badge" id="passSubLabel">خطر القطع: 15% • +1 خطورة</span>
+          </button>
+
+          <button class="action-btn btn-shoot" id="shootBtn" type="button" disabled="">
+            <span class="btn-main-label">اركل على الجون 🥅</span>
+            <span class="btn-sub-badge" id="shootSubLabel">نسبة الجون: 25%</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Title Card (Centered inside main-stage so top HUD stays visible) -->
+      <div class="modal-card visible" id="titleCard" role="dialog" aria-label="شاشة البداية">
+        <h1 class="title-logo">كمّل ولا تكمّل</h1>
+        <p class="title-sub">أنت مهاجم فريق محمد.. القرار في رجلك!</p>
+        <div class="lead-banner" id="titleLeadBanner">⚠️ ماتش 1: الخصم متقدم بهدف (1 - 0)</div>
+        <div class="rules-list">
+          <div>⚽ معاك <b>٣ هجمات</b> بس في الماتش عشان تقلب النتيجة وتكسب!</div>
+          <div>🔥 <b>كمّل التمرير</b>: تزوّد الخطورة (+1)، بس خطر القطع بيزيد كل نقلة!</div>
+          <div>🥅 <b>اركل على الجون</b>: نسبة الجون = 25% + 15% لكل نقطة خطورة.</div>
+          <div>⭐ اكسب من أول ماتش لـ <b>٣ نجوم</b>!</div>
+        </div>
+        <button class="primary-cta" id="startBtn" type="button">ابدأ الماتش!</button>
+      </div>
+
+      <!-- Match Result Card -->
+      <div class="modal-card" id="resultCard" role="dialog" aria-label="نتيجة الماتش">
+        <h2 class="result-title" id="resultTitle">كسبت الماتش! 🏆</h2>
+        <div class="result-score-box">
+          <span>فريق محمد <b id="resPlayerScore" style="color: var(--gold);">2</b></span>
+          <span>-</span>
+          <span><b id="resOppScore" style="color: #fca5a5;">1</b> الخصم</span>
+        </div>
+        <div class="stars-row" id="starsRow" aria-label="النجوم">
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+        </div>
+        <p class="stars-caption" id="starsCaption">٣ نجوم! كسبت من أول ماتش!</p>
+        <div class="attack-summary" id="attackSummary"></div>
+        <div class="result-quote" id="resultQuote">محمد: الله عليك يا بطل!</div>
+        <button class="primary-cta" id="nextMatchBtn" type="button">ماتش تاني ⚽</button>
+        <button class="secondary-cta" id="resetRunBtn" type="button">ابدأ من الماتش الأول</button>
+      </div>
+    </main>
+  </div>
+
+  
+
+
+<script src="shims.js"></script>
+<script src="game.js"></script>
+</body></html>
