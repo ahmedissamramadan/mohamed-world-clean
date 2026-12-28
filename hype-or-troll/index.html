@@ -1,0 +1,1430 @@
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>حماس ولا ترول: لايف</title>
+  <style>
+    :root {
+      --navy-deep: #091022;
+      --navy-bg: #101b37;
+      --navy-card: #18274d;
+      --navy-card-light: #213466;
+      --gold: #f8c630;
+      --gold-dark: #d4960e;
+      --gold-soft: #ffe58a;
+      --hype: #26d97f;
+      --hype-dark: #149655;
+      --toxic: #ff4757;
+      --toxic-dark: #b81d2c;
+      --reply: #38b6ff;
+      --reply-dark: #1476b8;
+      --ignore: #9c7bff;
+      --ignore-dark: #6344c4;
+      --ink: #050914;
+      --text: #f7f9ff;
+      --muted: #b6c5e8;
+      --font-ar: 'Cairo', 'Tajawal', 'Geeza Pro', 'Tahoma', 'Segoe UI', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #1a2d5a 0%, #091022 72%);
+      color: var(--text);
+      font-family: var(--font-ar);
+      direction: rtl;
+    }
+
+    #viewport-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #game-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 430px;
+      max-height: 100dvh;
+      background: var(--navy-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 4px var(--ink), 0 18px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (max-width: 520px) {
+      #game-frame {
+        max-width: 100vw;
+        box-shadow: none;
+      }
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    #ui-root {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 12px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Comic panels & buttons */
+    .comic-box {
+      background: var(--navy-card);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .comic-btn {
+      font-family: var(--font-ar);
+      font-weight: 800;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      min-height: 48px;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe066 0%, var(--gold) 55%, var(--gold-dark) 100%);
+      color: var(--ink);
+    }
+
+    .btn-navy {
+      background: linear-gradient(180deg, #273d75 0%, #18274d 100%);
+      color: var(--text);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      background: var(--navy-card-light);
+      color: var(--gold);
+    }
+
+    /* Title Screen */
+    #screen-title {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    }
+
+    .title-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--toxic);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse-dot 1s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.7); }
+    }
+
+    .title-logo-wrap {
+      margin-top: 2px;
+    }
+
+    .title-main {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.15;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 4px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+      letter-spacing: 0.3px;
+    }
+
+    .title-sub {
+      margin: 4px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    .hero-portrait-card {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #2b4585 0%, #142144 75%);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 0 7px 0 var(--ink), 0 0 0 3px var(--gold) inset;
+      margin: 2px auto;
+      overflow: hidden;
+    }
+
+    .hero-portrait-card svg,
+    .mohamed-mini-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-speech {
+      background: #fff;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 var(--ink);
+      max-width: 94%;
+      line-height: 1.35;
+    }
+
+    .round-row-card {
+      width: 100%;
+      padding: 10px 10px 12px;
+    }
+
+    .round-row-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .round-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .round-chip {
+      font-family: var(--font-ar);
+      background: var(--navy-deep);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 2px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-height: 58px;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.1s ease;
+    }
+
+    .round-chip.selected {
+      background: var(--gold);
+      color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .round-chip.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .round-chip-num {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .round-chip-stars {
+      font-size: 11px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .how-to-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .how-pill {
+      background: rgba(9, 16, 34, 0.78);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .how-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .start-cta {
+      width: 100%;
+      font-size: 21px;
+      padding: 12px 18px;
+      min-height: 56px;
+      border-radius: 18px;
+    }
+
+    /* Gameplay Screen */
+    #screen-play {
+      padding: 8px 10px;
+      padding-top: calc(8px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .round-pill {
+      background: var(--gold);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .timer-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .timer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      padding: 0 2px;
+    }
+
+    .timer-bar-bg {
+      height: 13px;
+      background: var(--navy-deep);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ffe066, var(--gold));
+      transition: width 0.12s linear;
+    }
+
+    .timer-bar-fill.urgent {
+      background: linear-gradient(90deg, #ff7a59, var(--toxic));
+    }
+
+    .combo-badge {
+      background: linear-gradient(180deg, #ff9e1b, #ff6b00);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 3px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--ink);
+      white-space: nowrap;
+      transition: transform 0.15s ease;
+    }
+
+    .combo-badge.pop {
+      transform: scale(1.18);
+    }
+
+    /* Streamer + Meters */
+    .streamer-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .mohamed-mini-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 40%, #2a4688, #111c3a);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 2px var(--gold) inset;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mohamed-mini-box.shielded {
+      box-shadow: 0 0 14px #38f2ff, 0 3px 0 var(--ink), 0 0 0 2.5px #38f2ff inset;
+    }
+
+    .mini-live-tag {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      background: var(--toxic);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      line-height: 1.1;
+    }
+
+    .meters-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mohamed-line {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meter-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      width: 68px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meter-label.hype-lbl { color: var(--hype); }
+    .meter-label.toxic-lbl { color: #ff707d; }
+
+    .meter-track {
+      flex: 1;
+      height: 15px;
+      background: var(--navy-deep);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-fill.hype {
+      background: linear-gradient(90deg, var(--hype-dark), var(--hype), #98ffbe);
+    }
+
+    .meter-fill.toxic {
+      background: linear-gradient(90deg, var(--toxic-dark), var(--toxic), #ff8a65);
+    }
+
+    .meter-fill.toxic.danger {
+      animation: danger-flash 0.45s infinite alternate;
+    }
+
+    @keyframes danger-flash {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.35); }
+    }
+
+    .meter-val {
+      font-size: 12px;
+      font-weight: 900;
+      width: 30px;
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    /* Rule strip */
+    .rule-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(9, 16, 34, 0.85);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .rule-strip.rumor-delete {
+      border-color: var(--gold);
+      background: rgba(184, 29, 44, 0.32);
+      color: #fff3c4;
+    }
+
+    /* Rule Alert Toast */
+    .rule-alert-banner {
+      position: absolute;
+      top: 66px;
+      left: 12px;
+      right: 12px;
+      z-index: 25;
+      background: linear-gradient(180deg, #ffe066, var(--gold));
+      color: var(--ink);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 6px 0 var(--ink);
+      display: none;
+      animation: pop-in 0.25s ease-out;
+    }
+
+    .rule-alert-banner.show {
+      display: block;
+    }
+
+    @keyframes pop-in {
+      from { transform: scale(0.86) translateY(-10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Live Chat Queue */
+    .chat-container {
+      flex: 1;
+      min-height: 0;
+      background: rgba(9, 16, 34, 0.72);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.45);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-container::-webkit-scrollbar-thumb {
+      background: var(--gold-dark);
+      border-radius: 999px;
+    }
+
+    .chat-empty-hint {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .chat-msg {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px 11px;
+      background: var(--navy-card);
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      flex-shrink: 0;
+      animation: msg-slide-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 58px;
+    }
+
+    @keyframes msg-slide-in {
+      from { transform: translateY(14px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .chat-msg.legend {
+      background: linear-gradient(135deg, #3c2c06 0%, #61450b 55%, #2e2005 100%);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(248, 198, 48, 0.45), 0 3px 0 var(--ink);
+    }
+
+    .chat-msg.selected {
+      position: sticky;
+      top: 0;
+      bottom: 0;
+      background: #223b7a;
+      border-color: #38f2ff;
+      box-shadow: 0 0 0 3.5px #38f2ff, 0 0 20px rgba(56, 242, 255, 0.72), 0 4px 0 var(--ink);
+      z-index: 6;
+    }
+
+    .chat-msg.selected.selection-urgent {
+      border-color: #ff7a59;
+      box-shadow: 0 0 0 3.5px #ff7a59, 0 0 20px rgba(255, 122, 89, 0.75), 0 4px 0 var(--ink);
+    }
+
+    .chat-msg.legend.selected {
+      background: linear-gradient(135deg, #543d09 0%, #825d0f 60%, #443008 100%);
+    }
+
+    .chat-msg.selection-expired {
+      border-color: #ff9e1b;
+      box-shadow: 0 0 0 3px #ff9e1b, 0 0 14px rgba(255, 158, 27, 0.55), 0 3px 0 var(--ink);
+      animation: selection-expire-shake 0.48s ease-in-out;
+      z-index: 5;
+    }
+
+    @keyframes selection-expire-shake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-7px); }
+      36% { transform: translateX(7px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(5px); }
+      88% { transform: translateX(-2px); }
+    }
+
+    .chat-msg.resolved-ok {
+      border-color: var(--hype);
+      background: rgba(20, 150, 85, 0.32);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .chat-msg.resolved-bad {
+      border-color: var(--toxic);
+      background: rgba(184, 29, 44, 0.35);
+      opacity: 0.72;
+      pointer-events: none;
+      animation: shake-x 0.28s ease;
+    }
+
+    @keyframes shake-x {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .chat-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .chat-author {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-soft);
+    }
+
+    .chat-msg.legend .chat-author {
+      color: #fff2a8;
+    }
+
+    .chat-selected-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #38f2ff;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 7px 2px 5px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .chat-msg.selected .chat-selected-pill {
+      display: inline-flex;
+    }
+
+    .chat-msg.selected.selection-urgent .chat-selected-pill {
+      background: #ff7a59;
+      color: #fff;
+    }
+
+    .sel-ring-svg {
+      width: 16px;
+      height: 16px;
+      transform: rotate(-90deg);
+      flex-shrink: 0;
+    }
+
+    .sel-ring-track {
+      fill: none;
+      stroke: rgba(5, 9, 20, 0.25);
+      stroke-width: 3;
+    }
+
+    .sel-ring-progress {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .chat-msg.selected.selection-urgent .sel-ring-progress {
+      stroke: #fff;
+    }
+
+    .chat-expired-pill {
+      display: none;
+      background: #ff9e1b;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+      line-height: 1.1;
+    }
+
+    .chat-msg.selection-expired .chat-expired-pill {
+      display: inline-block;
+    }
+
+    .chat-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    .chat-life-bar {
+      position: absolute;
+      bottom: 3px;
+      left: 10px;
+      right: 10px;
+      height: 4px;
+      background: rgba(5, 9, 20, 0.6);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .chat-life-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--gold);
+      transition: width 0.15s linear;
+    }
+
+    .chat-life-fill.low {
+      background: var(--toxic);
+    }
+
+    /* Reaction Ticker */
+    .reaction-ticker {
+      flex-shrink: 0;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      background: rgba(9, 16, 34, 0.72);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 3px 10px;
+      text-align: center;
+    }
+
+    .reaction-ticker.ok {
+      color: #8affc1;
+      border-color: var(--hype-dark);
+    }
+
+    .reaction-ticker.bad {
+      color: #ff9aa3;
+      border-color: var(--toxic-dark);
+    }
+
+    .reaction-ticker.warn {
+      color: #ffe066;
+      border-color: #ff9e1b;
+      background: rgba(255, 158, 27, 0.18);
+    }
+
+    /* Action Dock */
+    .action-dock {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shield-btn {
+      position: relative;
+      width: 100%;
+      min-height: 44px;
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      background: var(--navy-deep);
+      box-shadow: 0 3px 0 var(--ink);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-family: var(--font-ar);
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .shield-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #00a8e8, #38f2ff);
+      transition: width 0.2s ease;
+      z-index: 0;
+    }
+
+    .shield-btn.ready {
+      border-color: #38f2ff;
+      box-shadow: 0 0 14px rgba(56, 242, 255, 0.7), 0 3px 0 var(--ink);
+      animation: shield-pulse 0.85s infinite alternate;
+    }
+
+    .shield-btn.ready .shield-fill {
+      background: linear-gradient(90deg, var(--gold), #38f2ff);
+    }
+
+    .shield-btn.ready .shield-label {
+      color: var(--ink);
+    }
+
+    .shield-btn.active-shield .shield-fill {
+      background: linear-gradient(90deg, #26d97f, #38f2ff);
+    }
+
+    .shield-btn.active-shield .shield-label {
+      color: var(--ink);
+    }
+
+    @keyframes shield-pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+
+    .shield-label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .shield-btn.ready .shield-label,
+    .shield-btn.active-shield .shield-label {
+      text-shadow: none;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .act-btn {
+      min-height: 54px;
+      font-size: 17px;
+      font-weight: 900;
+      border-radius: 15px;
+      padding: 6px 10px;
+      justify-content: center;
+    }
+
+    .act-pin {
+      background: linear-gradient(180deg, #ffe270 0%, var(--gold) 65%, var(--gold-dark) 100%);
+      color: var(--ink);
+    }
+
+    .act-delete {
+      background: linear-gradient(180deg, #ff707d 0%, var(--toxic) 65%, var(--toxic-dark) 100%);
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    .act-reply {
+      background: linear-gradient(180deg, #74d0ff 0%, var(--reply) 65%, var(--reply-dark) 100%);
+      color: var(--ink);
+    }
+
+    .act-ignore {
+      background: linear-gradient(180deg, #bca3ff 0%, var(--ignore) 65%, var(--ignore-dark) 100%);
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Pause / Round End / Final Results Overlays */
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(5, 9, 20, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: pop-in 0.22s ease-out;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 3px 0 var(--ink);
+    }
+
+    .modal-title.lost {
+      color: #ff6b78;
+    }
+
+    .stars-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--navy-deep);
+      border: 2.5px solid var(--ink);
+      border-radius: 13px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .tip-box {
+      width: 100%;
+      background: rgba(248, 198, 48, 0.14);
+      border: 2.5px solid var(--gold);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-actions .comic-btn {
+      width: 100%;
+      font-size: 18px;
+    }
+
+    /* Final Results Screen */
+    #screen-final {
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .final-card {
+      width: 100%;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .final-total-stars {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .final-rounds-summary {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="viewport-shell">
+    <div id="game-frame">
+      <canvas id="fx-canvas" aria-hidden="true" width="430" height="741" tabindex="0" style="outline: none;"></canvas>
+
+      <div id="ui-root">
+        <!-- TITLE SCREEN -->
+        <section id="screen-title" class="screen active" aria-label="الشاشة الرئيسية">
+          <div class="title-top-bar">
+            <div class="live-pill"><span class="live-dot"></span><span>بث مباشر</span></div>
+            <button id="btn-title-mute" class="comic-btn btn-icon" type="button" aria-label="الصوت"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9H8L13 5V19L8 15H4V9Z" fill="#f8c630" stroke="#050914" stroke-width="1.8" stroke-linejoin="round"></path><path d="M16.5 8.5C18 10 18 14 16.5 15.5M19 6C21.5 9 21.5 15 19 18" stroke="#f8c630" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+          </div>
+
+          <div class="title-logo-wrap">
+            <h1 class="title-main">حماس ولا ترول: لايف</h1>
+            <p class="title-sub">إدارة شات بث الكابتن محمد الكروي</p>
+          </div>
+
+          <div id="title-mohamed-wrap" class="hero-portrait-card">
+    <svg width="176" height="176" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bgGlow-hyped" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#254285"></stop>
+          <stop offset="100%" stop-color="#101b37"></stop>
+        </linearGradient>
+      </defs>
+
+      <!-- Studio backdrop rays -->
+      <rect width="200" height="200" fill="url(#bgGlow-hyped)"></rect>
+      <polygon points="100,100 10,0 55,0" fill="rgba(248,198,48,0.09)"></polygon>
+      <polygon points="100,100 145,0 190,0" fill="rgba(248,198,48,0.09)"></polygon>
+      <polygon points="100,100 0,80 0,130" fill="rgba(248,198,48,0.06)"></polygon>
+      <polygon points="100,100 200,80 200,130" fill="rgba(248,198,48,0.06)"></polygon>
+
+      <!-- Shoulders & Original Studio Hoodie (navy & gold stripes, zero club logos) -->
+      <path d="M32 200 C36 154 64 142 100 142 C136 142 164 154 168 200 Z" fill="#18274d" stroke="#050914" stroke-width="5.5"></path>
+      <path d="M62 148 L78 200 L122 200 L138 148" fill="#f8c630" stroke="#050914" stroke-width="4.5"></path>
+      <path d="M84 148 L100 174 L116 148" fill="#101b37" stroke="#050914" stroke-width="4"></path>
+      <circle cx="100" cy="184" r="6" fill="#26d97f" stroke="#050914" stroke-width="3"></circle>
+
+      <!-- Neck -->
+      <rect x="84" y="128" width="32" height="24" rx="10" fill="#d9976c" stroke="#050914" stroke-width="4.5"></rect>
+
+      <!-- Headset Band -->
+      <path d="M44 92 C44 30 156 30 156 92" fill="none" stroke="#f8c630" stroke-width="14" stroke-linecap="round"></path>
+      <path d="M44 92 C44 30 156 30 156 92" fill="none" stroke="#050914" stroke-width="19" stroke-linecap="round" opacity="0.25"></path>
+      <path d="M46 92 C46 34 154 34 154 92" fill="none" stroke="#050914" stroke-width="4.5" stroke-linecap="round"></path>
+
+      <!-- Ears -->
+      <ellipse cx="52" cy="96" rx="10" ry="14" fill="#d9976c" stroke="#050914" stroke-width="4.5"></ellipse>
+      <ellipse cx="148" cy="96" rx="10" ry="14" fill="#d9976c" stroke="#050914" stroke-width="4.5"></ellipse>
+
+      <!-- Face -->
+      <rect x="54" y="46" width="92" height="90" rx="40" fill="#e6a67c" stroke="#050914" stroke-width="5"></rect>
+
+      <!-- Cheek highlights -->
+      <ellipse cx="69" cy="100" rx="7" ry="4" fill="#ff8a80" opacity="0.45"></ellipse>
+      <ellipse cx="131" cy="100" rx="7" ry="4" fill="#ff8a80" opacity="0.45"></ellipse>
+
+      <!-- Stylized Comic Hair -->
+      <path d="M52 72 C52 38 78 28 104 30 C130 32 148 44 148 72 C138 56 122 50 104 52 C84 54 66 54 52 72 Z" fill="#141824" stroke="#050914" stroke-width="4.5" stroke-linejoin="round"></path>
+      <path d="M88 32 Q102 22 118 33" fill="none" stroke="#2c3552" stroke-width="4" stroke-linecap="round"></path>
+
+      <!-- Light goatee / beard trim for Egyptian streamer vibe -->
+      <path d="M72 118 Q100 144 128 118 Q122 136 100 138 Q78 136 72 118 Z" fill="#1a1f2e" opacity="0.88"></path>
+
+      <!-- Nose -->
+      <path d="M98 90 Q105 97 97 101" fill="none" stroke="#050914" stroke-width="3.5" stroke-linecap="round"></path>
+
+      <!-- Eyes, Brows, Mouth -->
+      
+      <path d="M65 68 Q78 58 90 68" fill="none" stroke="#050914" stroke-width="5" stroke-linecap="round"></path>
+      <path d="M110 68 Q122 58 135 68" fill="none" stroke="#050914" stroke-width="5" stroke-linecap="round"></path>
+    
+      
+    <ellipse cx="78" cy="86" rx="6.5" ry="7.5" fill="#050914"></ellipse>
+    <circle cx="80" cy="83.5" r="2.2" fill="#ffffff"></circle>
+    <ellipse cx="122" cy="86" rx="6.5" ry="7.5" fill="#050914"></ellipse>
+    <circle cx="124" cy="83.5" r="2.2" fill="#ffffff"></circle>
+  
+      
+      <path d="M80 105 Q100 132 120 105 Z" fill="#b81d2c" stroke="#050914" stroke-width="4" stroke-linejoin="round"></path>
+      <path d="M85 106 L115 106 L112 112 L88 112 Z" fill="#ffffff"></path>
+      <ellipse cx="100" cy="119" rx="9" ry="4.5" fill="#ff707d"></ellipse>
+    
+
+      <!-- Chunky Broadcast Headset Earcups -->
+      <rect x="33" y="75" width="21" height="40" rx="10" fill="#f8c630" stroke="#050914" stroke-width="4.5"></rect>
+      <rect x="38" y="83" width="11" height="24" rx="5" fill="#18274d" stroke="#050914" stroke-width="2.5"></rect>
+      <rect x="146" y="75" width="21" height="40" rx="10" fill="#f8c630" stroke="#050914" stroke-width="4.5"></rect>
+      <rect x="151" y="83" width="11" height="24" rx="5" fill="#18274d" stroke="#050914" stroke-width="2.5"></rect>
+
+      <!-- Boom Microphone -->
+      <path d="M44 110 Q48 132 82 128" fill="none" stroke="#050914" stroke-width="6.5" stroke-linecap="round"></path>
+      <path d="M44 110 Q48 132 82 128" fill="none" stroke="#cbd6f0" stroke-width="2.5" stroke-linecap="round"></path>
+      <ellipse cx="86" cy="127" rx="9" ry="6.5" fill="#26d97f" stroke="#050914" stroke-width="3.5"></ellipse>
+
+      <!-- Studio Desk Mic silhouette at bottom corner -->
+      <rect x="150" y="156" width="16" height="28" rx="8" fill="#cbd6f0" stroke="#050914" stroke-width="3.5"></rect>
+      <line x1="154" y1="164" x2="162" y2="164" stroke="#050914" stroke-width="2.5"></line>
+      <line x1="154" y1="171" x2="162" y2="171" stroke="#050914" stroke-width="2.5"></line>
+      <path d="M158 184 L158 200" stroke="#050914" stroke-width="5"></path>
+
+      
+      <path d="M26 42 L31 52 L42 54 L33 61 L35 72 L26 66 L17 72 L19 61 L10 54 L21 52 Z" fill="#f8c630" stroke="#050914" stroke-width="2.5"></path>
+      <path d="M174 36 L178 44 L187 46 L180 51 L182 60 L174 55 L166 60 L168 51 L161 46 L170 44 Z" fill="#26d97f" stroke="#050914" stroke-width="2.5"></path>
+    
+    </svg>
+  </div>
+
+          <div class="hero-speech" id="title-speech">
+            أهلا يا مود! ساعدني نخلي الشات مولع حماس ونطرد الترول والسبام قبل ما البث يقع!
+          </div>
+
+          <div class="comic-box round-row-card">
+            <div class="round-row-title">
+              <span>اختار الجولة (٥ جولات)</span>
+              <span id="title-total-stars">١ / ١٥ ⭐</span>
+            </div>
+            <div id="title-round-row" class="round-row"><button type="button" class="round-chip"><span class="round-chip-num">ج١</span><span class="round-chip-stars">★☆☆</span></button><button type="button" class="round-chip selected"><span class="round-chip-num">ج٢</span><span class="round-chip-stars">☆☆☆</span></button><button type="button" class="round-chip locked" disabled=""><span class="round-chip-num">ج٣</span><span class="round-chip-stars">🔒</span></button><button type="button" class="round-chip locked" disabled=""><span class="round-chip-num">ج٤</span><span class="round-chip-stars">🔒</span></button><button type="button" class="round-chip locked" disabled=""><span class="round-chip-num">ج٥</span><span class="round-chip-stars">🔒</span></button></div>
+          </div>
+
+          <div class="how-to-strip">
+            <div class="how-pill"><span class="how-dot" style="background:var(--gold)"></span><span>تشجيع ← ثبّت</span></div>
+            <div class="how-pill"><span class="how-dot" style="background:var(--toxic)"></span><span>ترول أو سبام ← امسح</span></div>
+            <div class="how-pill"><span class="how-dot" style="background:var(--reply)"></span><span>سؤال ← ردّ</span></div>
+            <div class="how-pill"><span class="how-dot" style="background:var(--ignore)"></span><span>إشاعة ← تجاهل (بعدين امسح!)</span></div>
+          </div>
+
+          <button id="btn-start-game" class="comic-btn btn-gold start-cta" type="button">
+            ابدأ البث المباشر!
+          </button>
+        </section>
+
+        <!-- GAMEPLAY SCREEN -->
+        <section id="screen-play" class="screen" aria-label="شاشة اللعب">
+          <div class="hud-top">
+            <div id="hud-round" class="round-pill">جولة ١/٥</div>
+            <div class="timer-wrap">
+              <div class="timer-meta">
+                <span id="hud-round-name">البث الافتتاحي</span>
+                <span id="hud-timer-text">٤٥ ث</span>
+              </div>
+              <div class="timer-bar-bg">
+                <div id="hud-timer-fill" class="timer-bar-fill"></div>
+              </div>
+            </div>
+            <div id="hud-combo" class="combo-badge">x٠</div>
+            <button id="btn-play-mute" class="comic-btn btn-icon" type="button" aria-label="الصوت"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9H8L13 5V19L8 15H4V9Z" fill="#f8c630" stroke="#050914" stroke-width="1.8" stroke-linejoin="round"></path><path d="M16.5 8.5C18 10 18 14 16.5 15.5M19 6C21.5 9 21.5 15 19 18" stroke="#f8c630" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+            <button id="btn-play-pause" class="comic-btn btn-icon" type="button" aria-label="إيقاف مؤقت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.5" fill="#f8c630" stroke="#050914" stroke-width="1.6"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.5" fill="#f8c630" stroke="#050914" stroke-width="1.6"></rect></svg></button>
+          </div>
+
+          <div class="comic-box streamer-panel">
+            <div id="play-mohamed-wrap" class="mohamed-mini-box">
+              <div id="play-mohamed-svg"></div>
+              <span class="mini-live-tag">مباشر</span>
+            </div>
+            <div class="meters-col">
+              <div id="mohamed-status-line" class="mohamed-line">الكابتن محمد: منورين يا أحلى جمهور!</div>
+              <div class="meter-row">
+                <span class="meter-label hype-lbl">🔥 حماس</span>
+                <div class="meter-track"><div id="meter-hype-fill" class="meter-fill hype"></div></div>
+                <span id="meter-hype-val" class="meter-val">٣٥</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label toxic-lbl">☠️ سمّية</span>
+                <div class="meter-track"><div id="meter-toxic-fill" class="meter-fill toxic"></div></div>
+                <span id="meter-toxic-val" class="meter-val">١٠</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="rule-strip" class="rule-strip">
+            <span id="rule-strip-text">اضغط على رسالة وبعدها اختار القرار الصح</span>
+            <span id="hud-score-text">٠ نقطة</span>
+          </div>
+
+          <div id="rule-alert-banner" class="rule-alert-banner"></div>
+
+          <div id="chat-queue" class="chat-container" role="list" aria-label="رسائل الشات المباشر">
+            <div class="chat-empty-hint">الشات بيحمل... استعد للرسائل!</div>
+          </div>
+
+          <div id="reaction-ticker" class="reaction-ticker">
+            الجمهور مستني شغلك يا مود!
+          </div>
+
+          <div class="action-dock">
+            <button id="btn-shield" class="shield-btn" type="button">
+              <div id="shield-fill" class="shield-fill"></div>
+              <span id="shield-label" class="shield-label">🛡️ درع الحماس: ٠٪</span>
+            </button>
+
+            <div class="actions-grid">
+              <button id="act-pin" class="comic-btn act-btn act-pin" data-action="pin" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4L20 9L16 13L17 18L12 13L6 19L5 18L11 12L6 7L11 8L15 4Z" fill="#050914" stroke="#050914" stroke-width="1.6" stroke-linejoin="round"></path></svg><span>ثبّت</span></button>
+              <button id="act-delete" class="comic-btn act-btn act-delete" data-action="delete" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7H20M9 7V4H15V7M7 7L8 20H16L17 7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><line x1="10" y1="11" x2="10" y2="16" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"></line><line x1="14" y1="11" x2="14" y2="16" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"></line></svg><span>امسح</span></button>
+              <button id="act-reply" class="comic-btn act-btn act-reply" data-action="reply" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5H20V16H11L6 20V16H4V5Z" fill="#050914" stroke="#050914" stroke-width="2" stroke-linejoin="round"></path><circle cx="9" cy="10.5" r="1.4" fill="#74d0ff"></circle><circle cx="12" cy="10.5" r="1.4" fill="#74d0ff"></circle><circle cx="15" cy="10.5" r="1.4" fill="#74d0ff"></circle></svg><span>ردّ</span></button>
+              <button id="act-ignore" class="comic-btn act-btn act-ignore" data-action="ignore" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#ffffff" stroke-width="2.5"></circle><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"></line></svg><span>تجاهل</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- FINAL RESULTS SCREEN -->
+        <section id="screen-final" class="screen" aria-label="النتيجة النهائية">
+          <div class="comic-box final-card">
+            <div id="final-mohamed-wrap" class="hero-portrait-card" style="width:152px;height:152px;"></div>
+            <h2 class="modal-title" id="final-headline">البث خلص بنجاح باهر!</h2>
+            <div class="final-total-stars" id="final-stars-total">١٥ / ١٥ ⭐</div>
+            <div class="tip-box" id="final-rank-text"></div>
+            <div id="final-rounds-row" class="final-rounds-summary"></div>
+            <div class="modal-actions">
+              <button id="btn-final-replay" class="comic-btn btn-gold" type="button">العب من الأول تاني!</button>
+              <button id="btn-final-home" class="comic-btn btn-navy" type="button">رجوع للشاشة الرئيسية</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE MODAL -->
+        <div id="modal-pause" class="overlay-backdrop" role="dialog" aria-modal="true">
+          <div class="comic-box modal-card">
+            <h2 class="modal-title">البث واقف مؤقتا</h2>
+            <div class="tip-box" id="pause-reason">خد نفسك يا مود وارجع كمل إدارة الشات!</div>
+            <div class="modal-actions">
+              <button id="btn-resume" class="comic-btn btn-gold" type="button">كمّل البث</button>
+              <button id="btn-pause-restart" class="comic-btn btn-navy" type="button">عيد الجولة دي</button>
+              <button id="btn-pause-home" class="comic-btn btn-navy" type="button">الشاشة الرئيسية</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROUND END MODAL -->
+        <div id="modal-round-end" class="overlay-backdrop" role="dialog" aria-modal="true">
+          <div class="comic-box modal-card">
+            <h2 class="modal-title" id="round-end-title">عاش يا بطل!</h2>
+            <div id="round-end-stars" class="stars-display"></div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-num" id="res-hype">٠</span>
+                <span class="stat-lbl">حماس</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-num" id="res-toxic">٠</span>
+                <span class="stat-lbl">سمّية</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-num" id="res-correct">٠</span>
+                <span class="stat-lbl">قرارات صح</span>
+              </div>
+            </div>
+            <div class="tip-box" id="res-tip"></div>
+            <div class="modal-actions">
+              <button id="btn-next-round" class="comic-btn btn-gold" type="button">الجولة اللي جاية</button>
+              <button id="btn-retry-round" class="comic-btn btn-navy" type="button">عيد الجولة</button>
+              <button id="btn-round-home" class="comic-btn btn-navy" type="button">الشاشة الرئيسية</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+
+<script src="p0.js"></script>
+<script src="p1.js"></script>
+<script src="p2.js"></script>
+<script src="p3_0.js"></script>
+<script src="p3_1.js"></script>
+<script src="p3_2.js"></script>
+<script src="p3_3.js"></script>
+</body></html>
