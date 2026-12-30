@@ -6,23 +6,10 @@
 <description>جدول مباريات الأسبوع بتوقيت القاهرة، من عالم محمد.</description>
 <language>ar-eg</language>
 <atom:link href="https://ahmedissamramadan.github.io/mohamed-world-clean/matches/feed.xml" rel="self" type="application/rss+xml"/>
-<lastBuildDate>Tue, 29 Dec 2026 11:00:48 GMT</lastBuildDate>
+<lastBuildDate>Wed, 30 Dec 2026 10:47:40 GMT</lastBuildDate>
 
   <item>
-    <title>ماتشات النهاردة (الثلاثاء 29 ديسمبر)</title>
-    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-29</link>
-    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-29</guid>
-    <pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate>
-    <description>5:00 م طلائع الجيش × سيراميكا كليوباترا · الدوري المصري
-5:00 م وادي دجلة × بترول أسيوط · الدوري المصري
-8:00 م مودرن سبورت × المصري · الدوري المصري
-8:00 م زد × سموحة · الدوري المصري
-9:30 م هال سيتي × ليدز يونايتد · الدوري الإنجليزي
-9:30 م توتنهام × برايتون · الدوري الإنجليزي
-10:15 م إيفرتون × مانشستر سيتي · الدوري الإنجليزي</description>
-  </item>
-  <item>
-    <title>ماتشات بكرة (الأربعاء 30 ديسمبر)</title>
+    <title>ماتشات النهاردة (الأربعاء 30 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-30</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-30</guid>
     <pubDate>Wed, 30 Dec 2026 03:00:00 GMT</pubDate>
@@ -33,7 +20,7 @@
 9:30 م نيوكاسل يونايتد × نوتنجهام فورست · الدوري الإنجليزي</description>
   </item>
   <item>
-    <title>ماتشات الخميس 31 ديسمبر (الخميس 31 ديسمبر)</title>
+    <title>ماتشات بكرة (الخميس 31 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</guid>
     <pubDate>Thu, 31 Dec 2026 03:00:00 GMT</pubDate>
@@ -110,6 +97,23 @@
 8:00 م سموحة × مودرن سبورت · الدوري المصري
 8:00 م الزمالك × وادي دجلة · الدوري المصري
 10:00 م ريال بيتيس × ألافيس · الدوري الإسباني</description>
+  </item>
+  <item>
+    <title>ماتشات الثلاثاء 5 يناير (الثلاثاء 5 يناير)</title>
+    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-05</link>
+    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-05</guid>
+    <pubDate>Tue, 05 Jan 2027 03:00:00 GMT</pubDate>
+    <description>5:00 م الجونة × الأهلي · الدوري المصري
+7:30 م جنوى × مونزا · الدوري الإيطالي
+7:30 م فينيسيا × روما · الدوري الإيطالي
+8:00 م غزل المحلة × زد · الدوري المصري
+8:00 م بتروجت × إنبي · الدوري المصري
+9:30 م أرسنال × برينتفورد · الدوري الإنجليزي
+9:30 م برايتون × بورنموث · الدوري الإنجليزي
+9:30 م إيفرتون × أستون فيلا · الدوري الإنجليزي
+9:30 م نوتنجهام فورست × هال سيتي · الدوري الإنجليزي
+9:45 م ميلان × فيورنتينا · الدوري الإيطالي
+10:15 م سندرلاند × ليفربول · الدوري الإنجليزي</description>
   </item>
 </channel>
 </rss>
