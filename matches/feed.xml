@@ -6,21 +6,10 @@
 <description>جدول مباريات الأسبوع بتوقيت القاهرة، من عالم محمد.</description>
 <language>ar-eg</language>
 <atom:link href="https://ahmedissamramadan.github.io/mohamed-world-clean/matches/feed.xml" rel="self" type="application/rss+xml"/>
-<lastBuildDate>Wed, 30 Dec 2026 10:47:40 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 10:57:00 GMT</lastBuildDate>
 
   <item>
-    <title>ماتشات النهاردة (الأربعاء 30 ديسمبر)</title>
-    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-30</link>
-    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-30</guid>
-    <pubDate>Wed, 30 Dec 2026 03:00:00 GMT</pubDate>
-    <description>9:30 م كوفنتري سيتي × برينتفورد · الدوري الإنجليزي
-9:30 م كريستال بالاس × بورنموث · الدوري الإنجليزي
-9:30 م فولهام × أرسنال · الدوري الإنجليزي
-9:30 م مانشستر يونايتد × سندرلاند · الدوري الإنجليزي
-9:30 م نيوكاسل يونايتد × نوتنجهام فورست · الدوري الإنجليزي</description>
-  </item>
-  <item>
-    <title>ماتشات بكرة (الخميس 31 ديسمبر)</title>
+    <title>ماتشات النهاردة (الخميس 31 ديسمبر)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</guid>
     <pubDate>Thu, 31 Dec 2026 03:00:00 GMT</pubDate>
@@ -29,7 +18,7 @@
 7:00 م الاتحاد × Al-Taawoun · دوري روشن السعودي</description>
   </item>
   <item>
-    <title>ماتشات الجمعة 1 يناير (الجمعة 1 يناير)</title>
+    <title>ماتشات بكرة (الجمعة 1 يناير)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</guid>
     <pubDate>Fri, 01 Jan 2027 03:00:00 GMT</pubDate>
@@ -114,6 +103,25 @@
 9:30 م نوتنجهام فورست × هال سيتي · الدوري الإنجليزي
 9:45 م ميلان × فيورنتينا · الدوري الإيطالي
 10:15 م سندرلاند × ليفربول · الدوري الإنجليزي</description>
+  </item>
+  <item>
+    <title>ماتشات الأربعاء 6 يناير (الأربعاء 6 يناير)</title>
+    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-06</link>
+    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-06</guid>
+    <pubDate>Wed, 06 Jan 2027 03:00:00 GMT</pubDate>
+    <description>1:30 م يوفنتوس × تورينو · الدوري الإيطالي
+4:00 م فروزينوني × بولونيا · الدوري الإيطالي
+4:00 م ليتشي × بارما · الدوري الإيطالي
+5:00 م أبوقير للأسمدة × القناة · الدوري المصري
+5:00 م بترول أسيوط × طلائع الجيش · الدوري المصري
+7:00 م أتالانتا × كومو · الدوري الإيطالي
+8:00 م المصري × سيراميكا كليوباترا · الدوري المصري
+8:00 م البنك الأهلي × الاتحاد السكندري · الدوري المصري
+9:30 م كريستال بالاس × تشيلسي · الدوري الإنجليزي
+9:30 م فولهام × توتنهام · الدوري الإنجليزي
+9:30 م إبسويتش تاون × كوفنتري سيتي · الدوري الإنجليزي
+9:45 م لاتسيو × إنتر · الدوري الإيطالي
+10:15 م ليدز يونايتد × مانشستر سيتي · الدوري الإنجليزي</description>
   </item>
 </channel>
 </rss>
