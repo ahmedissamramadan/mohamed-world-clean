@@ -1,0 +1,112 @@
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="pillowfort:mobile-ready" content="any">
+<title>مونتير الهايلتس</title>
+<link rel="stylesheet" href="style0.css">
+<link rel="stylesheet" href="style1.css">
+<link rel="stylesheet" href="style2.css">
+<link rel="stylesheet" href="style3.css">
+</head>
+<body>
+<img id="inline-studio-bg" alt="" aria-hidden="true">
+<canvas id="bg-canvas" width="1600" height="741" tabindex="0" style="outline: none;">
+</canvas>
+<!-- Title Overlay -->
+<div id="title-overlay">
+<div class="title-card">
+<div class="studio-pill">
+<span class="studio-dot">
+</span>بث مباشر من استوديو المونتاج</div>
+<div class="title-portrait-wrap">
+<div class="title-portrait" aria-hidden="true">
+</div>
+</div>
+<h1 class="title-heading">مونتير الهايلتس</h1>
+<p class="title-subtitle">
+        ساعد الكابتن محمد ورتّب كليبات الماتش بالترتيب الصح من البداية للنهاية!
+      </p>
+<div id="title-best" class="title-best hidden">
+</div>
+<div>
+<button id="btn-start" class="btn-gold btn-gold-lg" type="button">ابدأ المونتاج</button>
+</div>
+</div>
+</div>
+<!-- Active Gameplay Studio UI -->
+<main id="game-stage" class="hidden">
+<!-- Top HUD -->
+<header class="hud-bar">
+<div class="hud-group">
+<div id="hud-round" class="hud-round">الجولة ١</div>
+<div id="hud-hearts" class="hud-hearts" aria-label="المحاولات المتبقية">
+</div>
+</div>
+<div class="hud-group">
+<div id="hud-stars" class="hud-stars" aria-label="النجوم">
+</div>
+<button id="btn-mute" class="btn-mute" type="button" aria-label="كتم الصوت" title="كتم الصوت">
+<svg viewBox="0 0 24 24" class="icon-sound" aria-hidden="true">
+<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z">
+</path>
+</svg>
+</button>
+</div>
+</header>
+<!-- Captain Mohamed Commentary Bar -->
+<section class="captain-banner" aria-live="polite">
+<div class="captain-avatar-frame">
+<div id="captain-avatar" class="captain-avatar captain-pop" role="img" aria-label="الكابتن محمد" style="background-position: 0% 0%;">
+</div>
+</div>
+<div class="captain-bubble">
+<div class="captain-name">الكابتن محمد</div>
+<div id="captain-speech" class="captain-speech speech-pop">أهلاً يا بطل في استوديو المونتاج! جاهز ترتّب هايلتس الماتش؟</div>
+</div>
+</section>
+<!-- Video Editing Timeline -->
+<section class="timeline-panel" aria-label="شريط المونتاج الزمني">
+<div class="timeline-header">
+<span class="timeline-edge">بداية الماتش</span>
+<span>شريط المونتاج</span>
+<span class="timeline-edge is-end">نهاية الماتش</span>
+</div>
+<div id="timeline-grid" class="timeline-grid" data-count="4">
+</div>
+</section>
+<!-- Clip Pool Tray -->
+<section id="tray-panel" class="tray-panel" aria-label="الكليبات الجاهزة">
+<div class="tray-header">
+<span>الكليبات الجاهزة — اسحب أو اضغط عشان ترتّب</span>
+</div>
+<div id="tray-grid" class="tray-grid">
+</div>
+<div id="tray-empty-hint" class="tray-empty-hint hidden">كل الكليبات في الشريط! دوس «تأكيد الترتيب»</div>
+</section>
+<!-- Bottom Action Bar -->
+<footer class="action-bar">
+<button id="btn-confirm" class="btn-gold" type="button">تأكيد الترتيب</button>
+<button id="btn-clear" class="btn-secondary" type="button">إرجاع الكل</button>
+</footer>
+</main>
+<!-- Round Win / Retry / Final Victory Modal -->
+<div id="modal-overlay" class="hidden" role="dialog" aria-modal="true">
+<div id="modal-card" class="modal-card">
+</div>
+</div>
+<script src="bg.js">
+</script>
+<script src="p0.js">
+</script>
+<script src="p1.js">
+</script>
+<script src="p2.js">
+</script>
+<script src="p3_0.js">
+</script>
+<script src="p3_1.js">
+</script>
+</body>
+</html>
