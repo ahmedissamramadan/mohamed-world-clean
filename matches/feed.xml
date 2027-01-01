@@ -6,19 +6,10 @@
 <description>جدول مباريات الأسبوع بتوقيت القاهرة، من عالم محمد.</description>
 <language>ar-eg</language>
 <atom:link href="https://ahmedissamramadan.github.io/mohamed-world-clean/matches/feed.xml" rel="self" type="application/rss+xml"/>
-<lastBuildDate>Thu, 31 Dec 2026 10:57:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 01 Jan 2027 11:06:49 GMT</lastBuildDate>
 
   <item>
-    <title>ماتشات النهاردة (الخميس 31 ديسمبر)</title>
-    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</link>
-    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2026-12-31</guid>
-    <pubDate>Thu, 31 Dec 2026 03:00:00 GMT</pubDate>
-    <description>3:10 م الاتفاق × Al-Fayha · دوري روشن السعودي
-5:10 م الخلود × الحزم · دوري روشن السعودي
-7:00 م الاتحاد × Al-Taawoun · دوري روشن السعودي</description>
-  </item>
-  <item>
-    <title>ماتشات بكرة (الجمعة 1 يناير)</title>
+    <title>ماتشات النهاردة (الجمعة 1 يناير)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-01</guid>
     <pubDate>Fri, 01 Jan 2027 03:00:00 GMT</pubDate>
@@ -28,7 +19,7 @@
 10:00 م ليدز يونايتد × إيفرتون · الدوري الإنجليزي</description>
   </item>
   <item>
-    <title>ماتشات السبت 2 يناير (السبت 2 يناير)</title>
+    <title>ماتشات بكرة (السبت 2 يناير)</title>
     <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-02</link>
     <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-02</guid>
     <pubDate>Sat, 02 Jan 2027 03:00:00 GMT</pubDate>
@@ -122,6 +113,18 @@
 9:30 م إبسويتش تاون × كوفنتري سيتي · الدوري الإنجليزي
 9:45 م لاتسيو × إنتر · الدوري الإيطالي
 10:15 م ليدز يونايتد × مانشستر سيتي · الدوري الإنجليزي</description>
+  </item>
+  <item>
+    <title>ماتشات الخميس 7 يناير (الخميس 7 يناير)</title>
+    <link>https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-07</link>
+    <guid isPermaLink="false">https://ahmedissamramadan.github.io/mohamed-world-clean/matches/#2027-01-07</guid>
+    <pubDate>Thu, 07 Jan 2027 03:00:00 GMT</pubDate>
+    <description>3:35 م Al-Fayha × نيوم · دوري روشن السعودي
+5:10 م الخلود × الاتحاد · دوري روشن السعودي
+6:30 م الفتح × النصر · دوري روشن السعودي
+7:30 م ساسولو × أودينيزي · الدوري الإيطالي
+9:45 م نابولي × كالياري · الدوري الإيطالي
+10:00 م مانشستر يونايتد × نيوكاسل يونايتد · الدوري الإنجليزي</description>
   </item>
 </channel>
 </rss>
