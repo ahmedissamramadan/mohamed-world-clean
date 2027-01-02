@@ -1,0 +1,799 @@
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/phaser@4.2.1/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/ https://cdn.jsdelivr.net/npm/phaser@3.80.1/ https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; connect-src 'self' data: blob: https://www.gstatic.com/pillowfort/ https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/ https://cdn.jsdelivr.net/npm/three@0.186.1/ https://cdn.jsdelivr.net/npm/three@0.160.0/ https://cdn.jsdelivr.net/npm/three@0.160.1/ https://cdn.jsdelivr.net/npm/three@0.187.0/; style-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script>
+// ── Web Storage stand-ins ────────────────────────────────────────────
+//
+// The frame runs in an opaque origin, where touching localStorage or
+// sessionStorage throws a SecurityError. Games commonly keep high scores and
+// settings there, so give them in-memory Storage objects that last as long as
+// the frame. Published games run on their own origin with real storage.
+// TODO(b/579343925): Persist editor game storage across reloads, e.g. through
+// the Pillowfort storage SDK host, instead of keeping it in memory.
+(function() {
+  function createMemoryStorage() {
+    var items = new Map();
+    var storage = {
+      getItem: function(key) {
+        key = String(key);
+        return items.has(key) ? items.get(key) : null;
+      },
+      setItem: function(key, value) { items.set(String(key), String(value)); },
+      removeItem: function(key) { items.delete(String(key)); },
+      clear: function() { items.clear(); },
+      key: function(index) {
+        var keys = Array.from(items.keys());
+        return index >= 0 && index < keys.length ? keys[index] : null;
+      }
+    };
+    Object.defineProperty(storage, 'length', {
+      get: function() { return items.size; }
+    });
+    if (typeof Proxy === 'undefined') {
+      return storage;
+    }
+    return new Proxy(storage, {
+      get: function(target, prop, receiver) {
+        if (prop in target || typeof prop === 'symbol') {
+          return Reflect.get(target, prop, receiver);
+        }
+        return target.getItem(prop);
+      },
+      set: function(target, prop, value, receiver) {
+        if (prop in target || typeof prop === 'symbol') {
+          return Reflect.set(target, prop, value, receiver);
+        }
+        target.setItem(prop, value);
+        return true;
+      },
+      deleteProperty: function(target, prop) {
+        if (prop in target) {
+          return Reflect.deleteProperty(target, prop);
+        }
+        target.removeItem(prop);
+        return true;
+      },
+      has: function(target, prop) {
+        return Reflect.has(target, prop) || items.has(String(prop));
+      }
+    });
+  }
+  ['localStorage', 'sessionStorage'].forEach(function(name) {
+    try {
+      if (window[name]) return;
+    } catch (e) {
+      // SecurityError: opaque origin. Fall through to the stand-in.
+    }
+    try {
+      Object.defineProperty(window, name, {
+        configurable: true,
+        value: createMemoryStorage()
+      });
+    } catch (e) {
+      // Leave the property alone if the browser won't let us replace it.
+    }
+  });
+})();
+
+// ── Gamepad API fallback ─────────────────────────────────────────────
+//
+// Sandboxed iframes without allow-same-origin run in an opaque origin where
+// browsers or parent Permissions-Policy headers can still throw SecurityError
+// on navigator.getGamepads() (b/593148714). Engines like Phaser poll it every
+// frame without a try/catch, flooding errors or breaking the loop. Wrap it so
+// blocked calls return [] while preserving real gamepads when permitted.
+(function() {
+  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {
+    return;
+  }
+  var origGetGamepads = navigator.getGamepads;
+  var safeGetGamepads = function() {
+    try {
+      return origGetGamepads.call(this);
+    } catch (e) {
+      return [];
+    }
+  };
+  try {
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      writable: true,
+      enumerable: true,
+      value: safeGetGamepads
+    });
+  } catch (e) {
+    try {
+      if (typeof Navigator !== 'undefined' && Navigator.prototype) {
+        Object.defineProperty(Navigator.prototype, 'getGamepads', {
+          configurable: true,
+          writable: true,
+          enumerable: true,
+          value: safeGetGamepads
+        });
+      }
+    } catch (e2) {}
+  }
+})();
+
+// ── ServiceWorker API fallback ───────────────────────────────────────
+//
+// Reading navigator.serviceWorker in an opaque-origin sandboxed iframe throws
+// SecurityError synchronously, even on defensive checks like
+// `if (navigator.serviceWorker)`. Remove the configurable property so both
+// `'serviceWorker' in navigator` and `navigator.serviceWorker` are safe/falsy,
+// falling back to an undefined getter if deletion is disallowed, while leaving
+// permitted contexts untouched.
+(function() {
+  if (typeof navigator === 'undefined') return;
+  try {
+    void navigator.serviceWorker;
+    return;
+  } catch (e) {
+    // SecurityError: opaque sandboxed origin. Fall through to safe removal/getter.
+  }
+  try {
+    delete navigator.serviceWorker;
+  } catch (e) {}
+  try {
+    if (typeof Navigator !== 'undefined' && Navigator.prototype) {
+      delete Navigator.prototype.serviceWorker;
+    }
+  } catch (e) {}
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      enumerable: true,
+      get: function() { return undefined; }
+    });
+  } catch (e) {
+    try {
+      if (typeof Navigator !== 'undefined' && Navigator.prototype) {
+        Object.defineProperty(Navigator.prototype, 'serviceWorker', {
+          configurable: true,
+          enumerable: true,
+          get: function() { return undefined; }
+        });
+      }
+    } catch (e2) {}
+  }
+})();
+
+// ── Fetch Assets Securely via the Parent ─────────────────────────────
+//
+// Note pitfalls:
+//
+// 1. Sandboxed Iframe Base URL:
+//    The game iframe must be sandboxed for security, running under a unique 'blob:' URL in an opaque origin.
+//    When the browser tries to load relative resources (like script src="js/main.js"), resolving relative
+//    paths against a blob URL throws a DOM SyntaxError.
+//    If we inject a base href pointing to the backend's file-serving URL to allow relative paths, the
+//    browser performs direct HTTP requests. However, requests from an opaque origin carry no
+//    authentication cookies, so the backend and the login proxies reject them.
+//
+// 2. SameSite / CORS localhost:
+//    To support development on localhost (e.g. fe=LOCAL / localhost:5173), the main page origin is cross-origin
+//    from the production backend. Even if we configure 'withCredentials=true' or 'crossOrigin=use-credentials'
+//    on asset fetches, modern browser security engines block 3rd party cookies on cross-site requests under
+//    standard SameSite=Lax policies. The backend fails to authenticate the requests and redirects them to
+//    corporate Google SSO (302 Found), triggering a fatal CORS blocking error.
+//
+// The above are addressed by a PostMessage Asset Bridge:
+//    We bypass the browser's network layer entirely for relative game assets. We inject a monkeypatch script
+//    at the top of the iframe HTML to intercept all asset-loading APIs (XMLHttpRequest, fetch, Image constructor,
+//    and DOM media elements).
+//    When a game tries to load an asset (like "assets/bird.png"), the override catches it, pauses the request,
+//    and posts a message back to the React parent window.
+//    The React parent window, running in the main authenticated context, reads the file from its project
+//    files cache and posts back its bytes (an ArrayBuffer) and MIME type.
+//    The iframe override wraps the bytes in a Blob URL of its own origin and points the request at it,
+//    resolving the fetch successfully without ever hitting the network or cross-origin barriers!
+//    (A Blob URL created by the parent would belong to the parent's origin, which the opaque frame can't load.)
+
+var ASSET_FETCH_TIMEOUT_MS = 15000;
+
+function isAssetUrl(url) {
+  if (!url) return false;
+  var str = String(url);
+  return (
+    !str.startsWith('http:') &&
+    !str.startsWith('https:') &&
+    !str.startsWith('data:') &&
+    !str.startsWith('blob:') &&
+    !str.startsWith('//')
+  );
+}
+
+// The iframe document is a blob: URL (opaque path, no document base URL), so
+// the browser cannot resolve protocol-relative URLs ("//cdn.example.com/x.js")
+// against it. Give them an explicit https: scheme so they still load.
+function resolveProtocolRelative(url) {
+  if (typeof url === 'string' && url.startsWith('//')) {
+    return 'https:' + url;
+  }
+  return url;
+}
+
+/**
+ * Sends an asset-fetch request to the parent window via postMessage and
+ * invokes callback(err, objectUrl) with a Blob URL created in this frame.
+ * Includes a timeout to prevent silent hangs if the parent never replies.
+ */
+function requestAssetFromParent(url, callback) {
+  var requestId = Math.random().toString(36).slice(2);
+  var timer = setTimeout(function() {
+    window.removeEventListener('message', onMessage);
+    callback(new Error('Asset fetch timed out after ' + ASSET_FETCH_TIMEOUT_MS + 'ms: ' + url));
+  }, ASSET_FETCH_TIMEOUT_MS);
+  function onMessage(e) {
+    // Only the parent (the editor) answers asset requests.
+    if (e.source !== window.parent) return;
+    if (e.data && e.data.type === 'phaser-fetch-asset-response' && e.data.requestId === requestId) {
+      clearTimeout(timer);
+      window.removeEventListener('message', onMessage);
+      if (e.data.error) {
+        callback(new Error(e.data.error));
+      } else if (Object.prototype.toString.call(e.data.data) === '[object ArrayBuffer]') {
+        var blob = new Blob([e.data.data], {
+          type: typeof e.data.mimeType === 'string' ? e.data.mimeType : ''
+        });
+        callback(null, URL.createObjectURL(blob));
+      } else {
+        callback(new Error('Malformed asset response for ' + url));
+      }
+    }
+  }
+  window.addEventListener('message', onMessage);
+  window.parent.postMessage({
+    type: 'phaser-fetch-asset',
+    requestId: requestId,
+    url: url
+  }, '*');
+}
+
+// 1. Intercept XMLHttpRequest (used by Phaser's Loader)
+var originalOpen = XMLHttpRequest.prototype.open;
+var originalSend = XMLHttpRequest.prototype.send;
+
+XMLHttpRequest.prototype.open = function(method, url) {
+  this._interceptedUrl = url;
+  this._interceptedMethod = method;
+  if (isAssetUrl(url)) {
+    return originalOpen.call(this, method, 'data:,', true);
+  }
+  var args = Array.prototype.slice.call(arguments);
+  args[1] = resolveProtocolRelative(url);
+  return originalOpen.apply(this, args);
+};
+
+XMLHttpRequest.prototype.send = function(body) {
+  var xhr = this;
+  var url = xhr._interceptedUrl;
+  if (isAssetUrl(url)) {
+    // Save responseType — browsers reset it when open() is called again.
+    var savedResponseType = xhr.responseType;
+    requestAssetFromParent(url, function(err, objectUrl) {
+      if (err) {
+        xhr.dispatchEvent(new Event('error'));
+      } else {
+        originalOpen.call(xhr, xhr._interceptedMethod, objectUrl, true);
+        xhr.responseType = savedResponseType;
+        originalSend.call(xhr, body);
+      }
+    });
+    return;
+  }
+  return originalSend.apply(this, arguments);
+};
+
+// 2. Intercept fetch()
+var originalFetch = window.fetch;
+window.fetch = function(input, init) {
+  var url = typeof input === 'string' ? input : (input instanceof URL ? input.href : (input && input.url));
+  if (isAssetUrl(url)) {
+    return new Promise(function(resolve, reject) {
+      // Merge a Request's options with init now, as the native fetch() does,
+      // so its headers and signal carry over and bad options reject up front.
+      // OriginalRequest is the native constructor that block 2b saves.
+      var options = typeof OriginalRequest === 'function' &&
+          input instanceof OriginalRequest
+        ? new OriginalRequest(input, init)
+        : init;
+      requestAssetFromParent(url, function(err, objectUrl) {
+        if (err) {
+          reject(err);
+        } else {
+          originalFetch(objectUrl, options).then(resolve, reject);
+        }
+      });
+    });
+  }
+  if (typeof input === 'string' && input.startsWith('//')) {
+    return originalFetch.call(this, resolveProtocolRelative(input), init);
+  }
+  return originalFetch.apply(this, arguments);
+};
+
+// 2b. Intercept the Request constructor.
+// Libraries built on the Fetch API (e.g. Three.js FileLoader, behind
+// GLTFLoader and AudioLoader) call fetch(new Request(url)). The native
+// constructor resolves url against the blob: document and throws on relative
+// paths, so build the Request on a placeholder URL and report the asset path
+// as its url, which the fetch() patch above routes through the parent.
+var OriginalRequest = window.Request;
+if (typeof OriginalRequest === 'function') {
+  // Also on clones, which the native clone() would give the placeholder URL.
+  var withAssetUrl = function(request, url) {
+    Object.defineProperty(request, 'url', {value: url});
+    Object.defineProperty(request, 'clone', {
+      value: function() {
+        return withAssetUrl(OriginalRequest.prototype.clone.call(request), url);
+      }
+    });
+    return request;
+  };
+  window.Request = function(input, init) {
+    var isRequest = input instanceof OriginalRequest;
+    var url = isRequest ? input.url : input;
+    if (typeof url === 'string' && isAssetUrl(url)) {
+      return withAssetUrl(
+        new OriginalRequest(isRequest ? input : 'data:,', init), url);
+    }
+    return new OriginalRequest(resolveProtocolRelative(input), init);
+  };
+  window.Request.prototype = OriginalRequest.prototype;
+}
+
+var MEDIA_TAGS = {img: true, audio: true, video: true, source: true};
+
+function reloadParentMediaIfSource(element) {
+  if (element.tagName &&
+      element.tagName.toLowerCase() === 'source' &&
+      element.parentNode &&
+      typeof element.parentNode.load === 'function') {
+    try {
+      element.parentNode.load();
+    } catch (e) {}
+  }
+}
+
+// Helper: overrides the 'src' property of a media element to route asset
+// loads through the parent Comlink bridge.
+// NOTE: The fallback path uses element.setAttribute('src', ...) which writes
+// directly to the DOM attribute without re-triggering this property setter,
+// avoiding an infinite loop. This invariant depends on setAttribute NOT being
+// overridden by any polyfill or library to sync back to the property.
+function overrideSrcProperty(element) {
+  Object.defineProperty(element, 'src', {
+    set: function(value) {
+      element._pendingAssetSrc = null;
+      element._assetRequestToken = (element._assetRequestToken || 0) + 1;
+      var token = element._assetRequestToken;
+      if (isAssetUrl(value)) {
+        requestAssetFromParent(value, function(err, objectUrl) {
+          if (element._assetRequestToken !== token) return;
+          if (err) {
+            // Let loaders listening for 'error' (Three.js ImageLoader, Phaser)
+            // fail instead of waiting forever.
+            element.dispatchEvent(new Event('error'));
+          } else {
+            element.setAttribute('src', objectUrl);
+            reloadParentMediaIfSource(element);
+          }
+        });
+      } else {
+        element.setAttribute('src', resolveProtocolRelative(value));
+        reloadParentMediaIfSource(element);
+      }
+    },
+    get: function() {
+      return element.getAttribute('src') || '';
+    },
+    configurable: true
+  });
+}
+
+// 3. Intercept document.createElement (for dynamic img/audio/video/source tags)
+var originalCreateElement = document.createElement;
+document.createElement = function(tagName) {
+  var element = originalCreateElement.apply(document, arguments);
+  var tag = tagName.toLowerCase();
+  if (MEDIA_TAGS[tag]) {
+    overrideSrcProperty(element);
+  }
+  return element;
+};
+
+// 3b. Intercept document.createElementNS for HTML media elements.
+// Three.js's ImageLoader (behind TextureLoader and CubeTextureLoader) creates
+// its images with createElementNS('http://www.w3.org/1999/xhtml', 'img'),
+// which bypasses the createElement patch above.
+var HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
+var originalCreateElementNS = document.createElementNS;
+document.createElementNS = function(namespaceURI, qualifiedName) {
+  var element = originalCreateElementNS.apply(document, arguments);
+  var tag = String(qualifiedName).toLowerCase();
+  if (namespaceURI === HTML_NAMESPACE && MEDIA_TAGS[tag]) {
+    overrideSrcProperty(element);
+  }
+  return element;
+};
+
+// 4. Intercept the Image constructor.
+// Preserve the prototype chain so that (new Image()) instanceof Image === true.
+var OriginalImage = window.Image;
+window.Image = function() {
+  var img = new OriginalImage(arguments[0], arguments[1]);
+  overrideSrcProperty(img);
+  return img;
+};
+window.Image.prototype = OriginalImage.prototype;
+
+// 4b. Observe DOM-inserted media elements (innerHTML, insertAdjacentHTML,
+// setAttribute). HTML parsed into the DOM bypasses createElement / Image,
+// so relative src attributes would otherwise fail against the blob: origin.
+var MEDIA_SRC_SELECTOR = 'img[src], audio[src], video[src], source[src]';
+
+function isHtmlMediaElement(node) {
+  if (!node || node.nodeType !== 1 || !node.tagName) return false;
+  if (node.namespaceURI && node.namespaceURI !== HTML_NAMESPACE) return false;
+  return Boolean(MEDIA_TAGS[node.tagName.toLowerCase()]);
+}
+
+function rewriteMediaElementSrc(element) {
+  if (!isHtmlMediaElement(element)) return;
+  var rawSrc = element.getAttribute('src');
+  if (!rawSrc || !rawSrc.trim()) {
+    if (element._pendingAssetSrc) {
+      element._pendingAssetSrc = null;
+      element._assetRequestToken = (element._assetRequestToken || 0) + 1;
+    }
+    return;
+  }
+  if (rawSrc.startsWith('//')) {
+    element._pendingAssetSrc = null;
+    element._assetRequestToken = (element._assetRequestToken || 0) + 1;
+    element.setAttribute('src', resolveProtocolRelative(rawSrc));
+    reloadParentMediaIfSource(element);
+    return;
+  }
+  if (!isAssetUrl(rawSrc)) {
+    if (element._pendingAssetSrc) {
+      element._pendingAssetSrc = null;
+      element._assetRequestToken = (element._assetRequestToken || 0) + 1;
+    }
+    return;
+  }
+  if (element._pendingAssetSrc === rawSrc) {
+    return;
+  }
+  element._pendingAssetSrc = rawSrc;
+  element._assetRequestToken = (element._assetRequestToken || 0) + 1;
+  var token = element._assetRequestToken;
+  requestAssetFromParent(rawSrc, function(err, objectUrl) {
+    if (element._assetRequestToken !== token) return;
+    element._pendingAssetSrc = null;
+    if (element.getAttribute('src') !== rawSrc) return;
+    if (err) {
+      element.dispatchEvent(new Event('error'));
+    } else {
+      element.setAttribute('src', objectUrl);
+      reloadParentMediaIfSource(element);
+    }
+  });
+}
+
+function scanMediaTree(node) {
+  if (!node || node.nodeType !== 1) return;
+  if (isHtmlMediaElement(node)) {
+    rewriteMediaElementSrc(node);
+  }
+  if (node.firstElementChild && typeof node.querySelectorAll === 'function') {
+    var descendants = node.querySelectorAll(MEDIA_SRC_SELECTOR);
+    for (var i = 0; i < descendants.length; i++) {
+      rewriteMediaElementSrc(descendants[i]);
+    }
+  }
+}
+
+if (typeof MutationObserver === 'function') {
+  var observeRoot = document.documentElement || document;
+  if (observeRoot) {
+    if (window.__pillowfortAssetObserver) {
+      try {
+        window.__pillowfortAssetObserver.disconnect();
+      } catch (e) {}
+    }
+    var assetObserver = new MutationObserver(function(mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var mutation = mutations[i];
+        if (mutation.type === 'attributes') {
+          rewriteMediaElementSrc(mutation.target);
+        } else if (mutation.type === 'childList') {
+          for (var j = 0; j < mutation.addedNodes.length; j++) {
+            scanMediaTree(mutation.addedNodes[j]);
+          }
+        }
+      }
+    });
+    assetObserver.observe(observeRoot, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['src']
+    });
+    window.__pillowfortAssetObserver = assetObserver;
+    scanMediaTree(observeRoot);
+  }
+}
+
+// 5. Forward keyboard shortcuts to the parent window.
+// Keydown events inside the sandboxed iframe don't propagate to the
+// parent's window listeners. We relay modifier-key combos (Ctrl/Cmd + key)
+// and Escape so React-handled shortcuts (Ctrl+K, Ctrl+P, Escape, etc.)
+// work even when the game iframe has focus.
+// Important: we do NOT call e.preventDefault() here — the Phaser/ThreeJS
+// editor bridge may also need these events for its own functionality.
+document.addEventListener('keydown', function(e) {
+  if (!((e.ctrlKey || e.metaKey) || e.key === 'Escape')) return;
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.shiftKey &&
+    !e.altKey &&
+    typeof e.key === 'string' &&
+    e.key.toLowerCase() === 'z'
+  ) {
+    var target = e.target;
+    var tag =
+      target && typeof target.tagName === 'string'
+        ? target.tagName.toLowerCase()
+        : '';
+    if (
+      tag === 'input' ||
+      tag === 'textarea' ||
+      tag === 'select' ||
+      (target && target.isContentEditable)
+    ) {
+      return;
+    }
+  }
+  window.parent.postMessage({
+    type: 'playground-keydown',
+    key: e.key,
+    code: e.code,
+    ctrlKey: e.ctrlKey,
+    metaKey: e.metaKey,
+    shiftKey: e.shiftKey,
+    altKey: e.altKey,
+    repeat: e.repeat,
+  }, '*');
+});
+
+// Cmd/Ctrl+P (with or without Shift) is the parent's Play/Stop and
+// Pause/Resume shortcut; Cmd/Ctrl+K toggles the prompt bar; Cmd/Ctrl+\ toggles
+// the conversation thread. Forwarding alone doesn't stop the browser's Print
+// dialog or search/omnibox bar for a keypress inside this iframe, so prevent
+// default here. This lives in the bridge rather than phaser-editor.js /
+// threejs-editor.js because those only listen for keys while in edit mode, and
+// the shortcuts must also work in play mode and for both engines. Capture
+// phase, so a game that stops propagation can't bring browser shortcuts back.
+// Matches the parent's check: ⌘ on Mac (where Ctrl+P/K have native text
+// bindings), Ctrl elsewhere, and the typed letter (or backslash).
+var isMacPlatform = (function() {
+  var platform = navigator.platform || navigator.userAgent || '';
+  return /Mac/i.test(platform) && !/iPhone|iPad|iPod/i.test(platform);
+})();
+window.addEventListener('keydown', function(e) {
+  var isModifierPressed = isMacPlatform
+    ? e.metaKey && !e.ctrlKey
+    : e.ctrlKey && !e.metaKey;
+  if (!isModifierPressed || e.altKey) return;
+  // Prefer the typed letter, so layouts such as Dvorak (where the physical P
+  // key types R and physical K key types V) keep their own shortcuts. Only
+  // when the layout doesn't type Latin letters at all (e.g. Cyrillic, where
+  // e.key is 'з' or 'л') fall back to the physical key.
+  var key = e.key || '';
+  var typesLatinLetter = /^[a-z]$/i.test(key);
+  var lowerKey = key.toLowerCase();
+  var isPKey = typesLatinLetter ? lowerKey === 'p' : e.code === 'KeyP';
+  var isKKey = typesLatinLetter ? lowerKey === 'k' : e.code === 'KeyK';
+  var isBackslashKey =
+    key === '\\' || (!typesLatinLetter && e.code === 'Backslash');
+  if (isPKey || isKKey || isBackslashKey) {
+    e.preventDefault();
+  }
+}, true);
+
+// 6. Forward pointer presses to the parent window.
+// Pointer events inside the sandboxed iframe never reach the parent's
+// document, so the parent cannot tell "the user clicked the game" apart from
+// "the pointer merely moved over the game" (the editor focuses the iframe on
+// pointerenter, which makes window blur an unreliable proxy). Relaying an
+// explicit press lets parent UI — e.g. the agent box — dismiss itself only on
+// a genuine click. Capture phase so the game cannot swallow it, and no
+// preventDefault so gameplay is unaffected.
+document.addEventListener('pointerdown', function() {
+  window.parent.postMessage({type: 'playground-pointerdown'}, '*');
+}, true);
+
+// 7. Forward pointer lock changes to the parent window.
+// Play mode treats pointer lock as active game focus so any click-to-focus
+// nudge toast is dismissed when a game locks the cursor.
+document.addEventListener('pointerlockchange', function() {
+  window.parent.postMessage({
+    type: 'playground-pointerlock-change',
+    locked: Boolean(document.pointerLockElement),
+  }, '*');
+});
+</script><script>
+(function(){var e=/^Failed to load: (?:https?:)?\/\/www\.gstatic\.com\/pillowfort\/(?:dev-[0-9a-f]+\/)?(?:storage|touch-gamepad|multiplayer)\/v\d+\.js(?:[?#].*)?$/i;function t(t){return!t.message.startsWith(`console.error: `)&&!t.message.startsWith(`WebGL `)&&!t.message.startsWith(`Game froze`)&&!t.message.startsWith(`ERROR: Condition "!is_inside_tree()" is true.`)&&!e.test(t.message)}function n(e,n=50){let r=0,a=0,o=new Set;return Object.assign(s=>{let c={...s,message:i(s.message,2e3),stack:i(s.stack,8e3)},l=[c.message,c.source??``,c.line??0].join(`|`);if(o.has(l))return;let u=t(c);(u?r>=n:a>=n)||(o.add(l),u?r+=1:a+=1,e(c))},{isNonCrashFull:()=>a>=n})}function r(e,t,n=`*`){try{e.parent.postMessage({type:`phaser-error`,message:t.message,source:t.source??``,line:t.line??0,column:t.column??0,stack:t.stack,timestamp:t.timestamp},n)}catch{}}function i(e,t){return e.length>t?`${e.slice(0,t)}...`:e}var a=[`ResizeObserver loop completed with undelivered notifications`,`ResizeObserver loop limit exceeded`],o=/(?:chrome|moz|safari|safari-web)-extension:\/\//i,s=new Map([[`InvalidStateError`,[`Failed to start the audio device`,`AudioDestinationNode is not initialized`]],[`SecurityError`,[`Pointer lock cannot be acquired immediately`]],[`WrongDocumentError`,[`The document is not visible`,`The document is not focused`,`The root document is not active`,`The root document of this element is not valid for pointer lock`]]]);function c(e,t,n={}){let{captureConsoleError:r=!1,shouldCaptureConsoleError:i,captureResourceErrors:a=!1,ignoreErrorMessage:o,logPrefix:s}=n,c=e.console.error,p=(...t)=>{if(s)try{c.apply(e.console,[s,...t])}catch{}},y=(e,{source:n,line:r,column:i,stack:a=``}={})=>{t({message:e,...n!==void 0&&{source:n},...r!==void 0&&{line:r},...i!==void 0&&{column:i},stack:a,timestamp:new Date().toISOString()})},b=new AbortController,{signal:x}=b;return e.addEventListener(`error`,t=>{let n=t.target;if(n&&n!==e&&n!==t.currentTarget){if(!a||!l(n)||n.hasAttribute(`data-pillowfort-optional`))return;let e=(n.getAttribute(`src`)??n.getAttribute(`href`)??``).trim();if(!e)return;let t=d(u(n)||e);p(`Failed to load resource:`,t),y(`Failed to load: ${t}`,{source:t,line:0,column:0});return}let r=Reflect.get(t,`message`);if(typeof r!=`string`||o?.(r)||h(r))return;let i=Reflect.get(t,`error`),s=Reflect.get(t,`filename`),c=Reflect.get(t,`lineno`),f=Reflect.get(t,`colno`),m=typeof s==`string`?d(s):``,_=typeof c==`number`?c:0,b=typeof f==`number`?f:0,x=i instanceof Error&&i.stack?String(i.stack):``;g(r,m,_,b,x)||v(m,x)||(p(r,`at`,`${m}:${_}`),y(r,{...m&&{source:m},..._?{line:_}:{},...b?{column:b}:{},stack:x}))},{capture:!0,signal:x}),e.addEventListener(`unhandledrejection`,e=>{let t=Reflect.get(e,`reason`),n=m(t,`name`);if(n===`NotAllowedError`||n===`AbortError`)return;let r=m(t,`stack`);if(v(``,r))return;let i=typeof t==`string`?t:m(t,`message`);if(!r.trim()&&i===`WKWebView API client did not respond to this postMessage`||_(n,i))return;let a=i?n?`${n}: ${i}`:i:String(t);p(`Uncaught (in promise)`,a),y(`Uncaught (in promise) ${a}`,{stack:r})},{signal:x}),e.addEventListener(`webglcontextlost`,e=>{let t=m(e,`statusMessage`),n=t?`: ${t}`:``;p(`WebGL context lost${n}`),y(`WebGL context lost${n}`)},{capture:!0,signal:x}),r&&(e.console.error=(...t)=>{try{c.apply(e.console,t)}catch{}if(!i||i())try{let e=[],n=``;for(let r of t)!n&&r instanceof Error&&r.stack&&(n=String(r.stack)),e.push(f(r));y(`console.error: ${e.join(` `)}`,{stack:n})}catch{}}),()=>{b.abort(),r&&(e.console.error=c)}}function l(e){let t=Reflect.get(e,`tagName`);return t===`SCRIPT`||t===`LINK`}function u(e){let t=Reflect.get(e,`src`);if(typeof t==`string`&&t)return t;let n=Reflect.get(e,`href`);return typeof n==`string`&&n?n:``}function d(e){let t=e;if(t.startsWith(`data:`)){let e=t.indexOf(`,`);e!==-1&&(t=`${t.slice(0,e+1)}...`)}return t.length>500?`${t.slice(0,500)}...`:t}function f(e){if(e instanceof Error)return`${e.name?`${e.name}: `:``}${e.message}`;if(typeof e==`string`)return e;if(p(e))try{return JSON.stringify(e)}catch{}return String(e)}function p(e){if(!e||typeof e!=`object`)return!1;if(Array.isArray(e))return e.length<=20;let t=Object.getPrototypeOf(e);return t!==Object.prototype&&t!==null?!1:Object.keys(e).length<=20}function m(e,t){if(typeof e!=`object`&&typeof e!=`function`||!e)return``;let n=Reflect.get(e,t);return typeof n==`string`?n:``}function h(e){return a.some(t=>e.startsWith(t))}function g(e,t,n,r,i){return(e===`Script error.`||e===`Script error`)&&!t&&n===0&&r===0&&!i.trim()}function _(e,t){let n=s.get(e);return n?n.some(e=>t.startsWith(e)):!1}function v(e,t){if(e)return o.test(e);if(!t)return!1;let n=t.split(`
+`),r=n.find(e=>/^\s*at\s/.test(e))??n[0]??``;return o.test(r)}var y=250,b=1e3;function x(e,t){let n=new AbortController,r=e.performance.now(),i=0,a=!e.document.hidden;e.document.addEventListener(`visibilitychange`,()=>{a=!1},{signal:n.signal});let o=e.setInterval(()=>{let n=e.performance.now(),o=n-r-y;o>=b&&i<b/2&&a&&t({message:`Game froze for ${Math.round(o/1e3)} s`,stack:``,timestamp:new Date().toISOString()}),r=n,i=o,a=!e.document.hidden},y);return()=>{n.abort(),e.clearInterval(o)}}var S=!1,C=window.console.error,w=n(e=>{S||r(window,e)}),T=c(window,w,{captureConsoleError:!0,shouldCaptureConsoleError:()=>!w.isNonCrashFull(),captureResourceErrors:!0,logPrefix:`[PhaserGame]`}),E=null;document.currentScript?.hasAttribute(`data-report-freezes`)&&(E=x(window,e=>{try{C.call(window.console,`[PhaserGame]`,e.message)}catch{}w(e)})),window.__pillowfortStopRuntimeErrorCapture=()=>{S||(S=!0,T(),E?.(),E=null)}})();
+</script><script>
+
+// ── Telemetry Recording ─────────────────────────────────────────────
+var _telemetryState = {
+  active: false,
+  randomSeed: 0,
+  startTimeMs: 0,
+  frameCount: 0,
+  rafTimestamps: [],
+  inputEvents: [],
+  chunkIndex: 0,
+  flushTimer: null,
+  origMathRandom: Math.random
+};
+
+function mulberry32(a) {
+  return function() {
+    var t = (a += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+var origRaf = window.requestAnimationFrame;
+window.requestAnimationFrame = function(cb) {
+  return origRaf.call(window, function(ts) {
+    if (_telemetryState.active) {
+      if (_telemetryState.startTimeMs === 0) {
+        _telemetryState.startTimeMs = ts;
+      }
+      _telemetryState.rafTimestamps.push(ts);
+      _telemetryState.frameCount++;
+    }
+    cb(ts);
+  });
+};
+
+function recordInputEvent(eventType, details) {
+  if (!_telemetryState.active) return;
+  _telemetryState.inputEvents.push({
+    frame_index: _telemetryState.frameCount,
+    event_type: eventType,
+    key: details.key || '',
+    code: details.code || '',
+    pointer_x: details.x !== undefined ? details.x : 0,
+    pointer_y: details.y !== undefined ? details.y : 0
+  });
+}
+
+function _pfAddInputListener(eventType, readDetails) {
+  window.addEventListener(eventType, function(e) {
+    if (!_telemetryState.active) return;
+    try {
+      recordInputEvent(eventType, readDetails(e));
+    } catch (_e) {
+      // Ignore cross-compartment/Xray property access errors (e.g. Firefox opaque-origin frames).
+    }
+  }, true);
+}
+
+_pfAddInputListener('keydown', function(e) { return { key: e.key, code: e.code }; });
+_pfAddInputListener('keyup', function(e) { return { key: e.key, code: e.code }; });
+_pfAddInputListener('pointerdown', function(e) { return { button: e.button, x: e.clientX, y: e.clientY }; });
+_pfAddInputListener('pointermove', function(e) { return { x: e.clientX, y: e.clientY }; });
+_pfAddInputListener('pointerup', function(e) { return { button: e.button, x: e.clientX, y: e.clientY }; });
+
+async function sha256Hex(str) {
+  var buffer = new TextEncoder().encode(str);
+  var hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+  var hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+async function flushTelemetryChunk() {
+  if (!_telemetryState.active) return;
+  if (_telemetryState.rafTimestamps.length === 0 && _telemetryState.inputEvents.length === 0) return;
+
+  var canvasHash = '';
+  try {
+    var canvas = document.querySelector('canvas');
+    if (canvas) {
+      canvasHash = await sha256Hex(canvas.toDataURL('image/png'));
+    }
+  } catch (_e) {}
+
+  var chunk = {
+    random_seed: _telemetryState.chunkIndex === 0 ? _telemetryState.randomSeed : 0,
+    raf_timestamps: _telemetryState.rafTimestamps,
+    input_events: _telemetryState.inputEvents,
+    start_time_ms: _telemetryState.startTimeMs,
+    chunk_end_canvas_hash: canvasHash
+  };
+
+  try {
+    window.parent.postMessage({
+      type: 'gameplay-telemetry-chunk',
+      chunkIndex: _telemetryState.chunkIndex,
+      chunk: chunk
+    }, '*');
+  } catch (_err) {}
+
+  _telemetryState.chunkIndex++;
+  _telemetryState.rafTimestamps = [];
+  _telemetryState.inputEvents = [];
+}
+
+window.addEventListener('message', function(e) {
+  if (!e.data) return;
+  if (e.data.type === 'gameplay-start-session') {
+    var seed = e.data.randomSeed || 1;
+    _telemetryState.active = true;
+    _telemetryState.randomSeed = seed;
+    _telemetryState.startTimeMs = 0;
+    _telemetryState.frameCount = 0;
+    _telemetryState.rafTimestamps = [];
+    _telemetryState.inputEvents = [];
+    _telemetryState.chunkIndex = 0;
+
+    Math.random = mulberry32(seed);
+
+    if (_telemetryState.flushTimer) clearInterval(_telemetryState.flushTimer);
+    _telemetryState.flushTimer = setInterval(flushTelemetryChunk, 5000);
+  } else if (e.data.type === 'gameplay-end-session') {
+    flushTelemetryChunk();
+    _telemetryState.active = false;
+    if (_telemetryState.flushTimer) {
+      clearInterval(_telemetryState.flushTimer);
+      _telemetryState.flushTimer = null;
+    }
+    Math.random = _telemetryState.origMathRandom;
+  }
+});
+
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>درّب الكابتن</title>
+  <link rel="stylesheet" href="style0.css">
+<link rel="stylesheet" href="style1.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<script src="p0.js"></script>
+<script src="p1.js"></script>
+<script src="p2.js"></script>
+  <div id="game-canvas-container"><canvas width="1600" height="741" style="margin-left: 0px; margin-top: 0px; outline: none;" tabindex="0"></canvas></div>
+  <div id="ui-root"><div class="play-shell"><div class="top-hud interactive"><div class="hud-brand">
+      <img src="data:image/webp;base64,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" alt="عين الكابتن">
+      <span>درّب الكابتن</span>
+    </div><div class="stage-stepper"><span class="stepper-item done">1) التعليم</span><span class="stepper-item done">2) الاختبار</span><span class="stepper-item active">3) النتيجة</span></div><button type="button" class="mute-btn">الصوت: شغّال</button></div><div class="result-stage"><div class="result-card interactive"><div class="result-header"><div class="result-accuracy-wrap">
+      <div class="result-accuracy-label">دقة عين الكابتن</div>
+      <div class="result-accuracy-value">100%</div>
+    </div><div class="stars-row"><img alt="نجمة" class="star-img lit" src="blob:null/11ef78fd-ba05-4698-864d-95428314b5e3" style="animation-delay: 0ms;"><img alt="نجمة" class="star-img lit" src="blob:null/659e9838-2f92-4928-9098-0c2f57f79f2a" style="animation-delay: 140ms;"><img alt="نجمة" class="star-img lit" src="blob:null/6ca5129d-3390-456f-b180-a7e34a1c1434" style="animation-delay: 280ms;"></div></div><div class="result-feedback-box">
+      <img src="blob:null/f4a6de9f-bb06-477d-8d6a-30fd8b8db508" alt="الكابتن محمد">
+      <p class="result-feedback-text">برافو عليك يا بطل! الأمثلة اللي علّمتها لعين الكابتن كانت واضحة ومظبوطة، عشان كده الكمبيوتر اتعلّم صح وتوقّع كل الكليبات بدقة عالية!</p>
+    </div><div class="result-recap"><div class="recap-item ok">
+        <div class="recap-status">كليب 1: توقع صح</div>
+        <div>التوقع: تسديدة | الحقيقي: تسديدة</div>
+      </div><div class="recap-item ok">
+        <div class="recap-status">كليب 2: توقع صح</div>
+        <div>التوقع: تسديدة | الحقيقي: تسديدة</div>
+      </div><div class="recap-item ok">
+        <div class="recap-status">كليب 3: توقع صح</div>
+        <div>التوقع: تمريرة | الحقيقي: تمريرة</div>
+      </div></div><button type="button" id="btn-play-again" class="gold-btn btn-xl pulse-ready">العب تاني</button></div></div></div></div>
+  <script src="p3.js"></script>
+<script src="p4.js"></script>
+
+
+</body></html>
